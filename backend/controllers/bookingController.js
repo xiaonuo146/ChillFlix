@@ -2,7 +2,7 @@ const Booking = require('../models/Booking');
 const Room = require('../models/Room');
 const User = require('../models/User');
 
-// 1. Tạo đơn đặt phòng mới trên Database
+// 1. Tạo đơn đặt phòng mới (ĐIỀU PHỐI TỰ ĐỘNG 20 PHÒNG CHIẾU)
 exports.createBooking = async (req, res, next) => {
     try {
         const {
@@ -16,28 +16,62 @@ exports.createBooking = async (req, res, next) => {
         const startAt = new Date(`${date}T${String(sH).padStart(2,'0')}:${String(sM).padStart(2,'0')}:00`);
         const durationHours = Number(duration) || 2;
         const endAt = new Date(startAt.getTime() + durationHours * 3600000);
-        const blockedUntil = new Date(endAt.getTime() + 15 * 60000); // +15p đệm
+        const blockedUntil = new Date(endAt.getTime() + 15 * 60000); // +15p đệm khử khuẩn
 
-        // Kiểm tra trùng phòng
-        const overlap = await Booking.findOne({
-            roomId, date,
-            status: { $in: ['pending', 'confirmed', 'checked_in'] },
-            startAt: { $lt: blockedUntil },
-            blockedUntil: { $gt: startAt }
-        });
+        // 🌟 TỰ ĐỘNG PHÂN BỔ 1 TRONG 20 PHÒNG CHIẾU CÒN TRỐNG
+        const selectedKey = (roomId || 'couple_a').toLowerCase();
+        let targetType = 'couple_a';
+        if (selectedKey.includes('couple_b')) targetType = 'couple_b';
+        else if (selectedKey.includes('couple')) targetType = 'couple_a';
+        else if (selectedKey.includes('group') || selectedKey.includes('sao_hoa')) targetType = 'group4';
+        else if (selectedKey.includes('vip')) targetType = 'vip';
 
-        if (overlap) {
+        // Tìm tất cả các phòng thuộc phân khúc này đang mở hoạt động
+        let candidateRooms = await Room.find({
+            $or: [
+                { roomType: targetType },
+                { roomId: { $regex: `^${targetType}` } },
+                { category: targetType }
+            ],
+            isActive: true
+        }).sort({ roomId: 1 });
+
+        if (candidateRooms.length === 0) {
+            candidateRooms = await Room.find({ isActive: true });
+        }
+
+        // Tìm phòng rảnh đầu tiên
+        let assignedRoom = null;
+        for (const r of candidateRooms) {
+            const overlap = await Booking.findOne({
+                roomId: r.roomId,
+                date,
+                status: { $in: ['pending', 'confirmed', 'checked_in'] },
+                startAt: { $lt: blockedUntil },
+                blockedUntil: { $gt: startAt }
+            });
+
+            if (!overlap) {
+                assignedRoom = r;
+                break;
+            }
+        }
+
+        if (!assignedRoom) {
             return res.status(409).json({
                 status: 'error',
-                message: 'Phòng đã có khách giữ chỗ vào khung giờ này! Vui lòng chọn khung giờ khác.'
+                message: `Tất cả các phòng thuộc phân khúc [${roomName || targetType}] đều đã kín vào khung giờ này! Vui lòng chọn khung giờ khác hoặc đổi loại phòng.`
             });
         }
+
+        const actualRoomId = assignedRoom.roomId;
+        const actualRoomName = assignedRoom.name;
 
         const bookingCode = 'CP-' + Math.random().toString(36).substring(2, 8).toUpperCase();
         const smartPin = String(Math.floor(1000 + Math.random() * 9000));
         const calcTotal = finalTotal || (roomTotal + (foodTotal || 0) - (voucherDiscount || 0));
 
-        // Tìm User nếu khách đã đăng nhập
+        // Nhận diện User đặt phòng
         let userId = req.user ? req.user._id : (req.body.userId || null);
         if (!userId && customer && customer.email) {
             const u = await User.findOne({ email: customer.email.toLowerCase() });
@@ -48,8 +82,8 @@ exports.createBooking = async (req, res, next) => {
             bookingCode,
             user: userId,
             customer: customer || { name: "Khách vãng lai", phone: "0900000000", email: "guest@chillflix.vn" },
-            roomId: roomId || "couple_a",
-            roomName: roomName || "Phòng riêng",
+            roomId: actualRoomId,
+            roomName: actualRoomName,
             tmdbMovieId: tmdbMovieId || 693134,
             movieTitle: movieTitle || "Phim chiếu rạp",
             posterPath: posterPath || "",
@@ -65,7 +99,7 @@ exports.createBooking = async (req, res, next) => {
             earnedPoints: Math.floor(calcTotal / 10000), // 10.000đ = 1 điểm
             smartPin,
             status: 'pending',
-            paymentStatus: 'unpaid', // Mặc định chưa duyệt chuyển khoản
+            paymentStatus: 'unpaid',
             holdExpiresAt: new Date(Date.now() + 10 * 60000)
         });
 
@@ -75,7 +109,7 @@ exports.createBooking = async (req, res, next) => {
     }
 };
 
-// 2. Xác nhận thanh toán (Mở khóa PIN & Cộng điểm thưởng cho khách)
+// 2. Xác nhận thanh toán (Mở PIN, Cộng điểm & Xóa voucher đã dùng)
 exports.confirmPayment = async (req, res, next) => {
     try {
         const { bookingCode } = req.body;
@@ -90,7 +124,6 @@ exports.confirmPayment = async (req, res, next) => {
         booking.holdExpiresAt = null;
         await booking.save();
 
-        // TÌM TÀI KHOẢN KHÁCH ĐỂ CỘNG ĐIỂM (Tìm theo User ID hoặc Email)
         let targetUser = null;
         if (booking.user) {
             targetUser = await User.findById(booking.user);
@@ -98,12 +131,12 @@ exports.confirmPayment = async (req, res, next) => {
         if (!targetUser && booking.customer && booking.customer.email) {
             targetUser = await User.findOne({ email: booking.customer.email.toLowerCase() });
         }
-        // Nếu vẫn không thấy, cộng luôn cho tài khoản khách mặc định
         if (!targetUser) {
             targetUser = await User.findOne({ email: 'khachhang@chillflix.vn' });
         }
 
         if (targetUser) {
+            // Tích điểm & thăng hạng
             const pointsToAdd = booking.earnedPoints || Math.floor((booking.finalTotal || 0) / 10000);
             targetUser.points = (targetUser.points || 0) + pointsToAdd;
 
@@ -111,8 +144,16 @@ exports.confirmPayment = async (req, res, next) => {
             else if (targetUser.points >= 1500) targetUser.rank = 'Hạng Vàng';
             else if (targetUser.points >= 500) targetUser.rank = 'Hạng Bạc';
 
+            // Xóa voucher đã dùng khỏi ví
+            if (booking.voucherCode) {
+                targetUser.claimedVouchers = (targetUser.claimedVouchers || []).filter(c => c !== booking.voucherCode.toUpperCase());
+                targetUser.usedVouchers = targetUser.usedVouchers || [];
+                if (!targetUser.usedVouchers.includes(booking.voucherCode.toUpperCase())) {
+                    targetUser.usedVouchers.push(booking.voucherCode.toUpperCase());
+                }
+            }
+
             await targetUser.save();
-            console.log(`🎉 Đã cộng +${pointsToAdd} điểm cho khách: ${targetUser.fullName}. Tổng điểm: ${targetUser.points}`);
         }
 
         res.json({
@@ -135,13 +176,13 @@ exports.getTicket = async (req, res, next) => {
         next(error);
     }
 };
+
 // 4. Lấy lịch sử vé của khách đang đăng nhập
 exports.getMyBookings = async (req, res, next) => {
     try {
         if (!req.user) {
             return res.status(401).json({ status: 'error', message: 'Chưa đăng nhập' });
         }
-        // CHỈ TÌM ĐƠN CỦA CHÍNH TÀI KHOẢN NÀY
         const bookings = await Booking.find({
             $or: [
                 { user: req.user._id },
@@ -165,7 +206,6 @@ exports.cancelBooking = async (req, res, next) => {
         booking.paymentStatus = 'refunded';
         await booking.save();
 
-        // Hoàn lại điểm nếu đã cộng
         if (booking.user && booking.earnedPoints) {
             const user = await User.findById(booking.user);
             if (user) {

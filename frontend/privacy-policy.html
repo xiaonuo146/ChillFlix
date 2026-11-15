@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chính Sách Riêng Tư & Quy Định Đặt Phòng | ChillFlix Cinema Lounge</title>
+
+    <!-- CSS Design System dùng chung -->
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/components.css">
+
+    <!-- CSS riêng cho bố cục văn bản điều khoản -->
+    <style>
+        .policy-page-wrapper {
+            padding-top: 40px;
+            padding-bottom: 80px;
+        }
+
+        .policy-hero-banner {
+            background: 
+                radial-gradient(circle at 80% 20%, rgba(245, 181, 68, 0.12), transparent 45%),
+                var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 36px 40px;
+            margin-bottom: 36px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+        }
+
+        .policy-tag-badge {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            color: var(--primary);
+            background: rgba(245, 181, 68, 0.12);
+            border: 1px solid rgba(245, 181, 68, 0.35);
+            padding: 4px 12px;
+            border-radius: 999px;
+            margin-bottom: 12px;
+        }
+
+        .policy-hero-title {
+            font-family: var(--font-serif);
+            font-size: 34px;
+            color: var(--text);
+            margin: 0 0 10px;
+        }
+
+        .policy-hero-sub {
+            font-size: 14px;
+            color: var(--text-muted);
+            line-height: 1.6;
+            max-width: 760px;
+            margin: 0;
+        }
+
+        /* Bố cục 2 cột: Mục lục dính (TOC) + Nội dung chi tiết */
+        .policy-content-grid {
+            display: grid;
+            grid-template-columns: 280px minmax(0, 1fr);
+            gap: 36px;
+            align-items: start;
+        }
+
+        .policy-toc-sidebar {
+            position: sticky;
+            top: 90px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 20px;
+        }
+
+        .toc-title {
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: var(--primary);
+            margin-bottom: 14px;
+            text-transform: uppercase;
+        }
+
+        .toc-nav-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .toc-nav-item a {
+            display: block;
+            padding: 8px 12px;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: all 150ms ease;
+        }
+
+        .toc-nav-item a:hover {
+            color: var(--text);
+            background: var(--surface-2);
+        }
+
+        .toc-nav-item.highlight a {
+            color: var(--primary);
+            font-weight: 700;
+            background: rgba(245, 181, 68, 0.08);
+        }
+
+        /* Khối văn bản nội dung */
+        .policy-article-body {
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+        }
+
+        .policy-card-block {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 32px 36px;
+            scroll-margin-top: 90px; /* Bấm anchor cuộn tới không bị che bởi header */
+        }
+
+        .policy-card-block h2 {
+            font-size: 20px;
+            color: var(--text);
+            margin: 0 0 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .policy-card-block p {
+            font-size: 13.5px;
+            color: var(--text-muted);
+            line-height: 1.75;
+            margin: 0 0 14px;
+        }
+
+        .policy-card-block ul {
+            padding-left: 20px;
+            margin: 0 0 14px;
+            color: var(--text-muted);
+            font-size: 13.5px;
+            line-height: 1.8;
+        }
+
+        .policy-card-block ul strong {
+            color: var(--text);
+        }
+
+        /* Khung lưu ý nổi bật */
+        .policy-callout-box {
+            padding: 16px 20px;
+            border-radius: var(--radius-md);
+            margin: 16px 0 0;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .policy-callout-box.gold {
+            background: rgba(245, 181, 68, 0.08);
+            border: 1px solid rgba(245, 181, 68, 0.3);
+            color: var(--text);
+        }
+
+        .policy-callout-box.green {
+            background: rgba(63, 185, 80, 0.08);
+            border: 1px solid rgba(63, 185, 80, 0.3);
+            color: var(--text);
+        }
+
+        .policy-callout-box.red {
+            background: rgba(229, 72, 77, 0.08);
+            border: 1px solid rgba(229, 72, 77, 0.3);
+            color: var(--text);
+        }
+
+        .policy-callout-box strong {
+            color: var(--primary);
+        }
+
+        .policy-callout-box.green strong {
+            color: var(--success);
+        }
+
+        .policy-callout-box.red strong {
+            color: var(--danger);
+        }
+
+        @media (max-width: 900px) {
+            .policy-content-grid {
+                grid-template-columns: 1fr;
+            }
+            .policy-toc-sidebar {
+                display: none; /* Trên mobile ẩn mục lục để đỡ chật chội */
+            }
+            .policy-hero-banner {
+                padding: 24px;
+            }
+            .policy-card-block {
+                padding: 24px 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ==================== 1. HEADER CHÍNH DÙNG CHUNG ==================== -->
+    <header class="header">
+        <div class="container header__container">
+            <button id="mobileMenuBtn" class="hamburger-btn" aria-label="Mở menu">
+                <span class="hamburger-line"></span>
+                <span class="hamburger-line"></span>
+                <span class="hamburger-line"></span>
+            </button>
+
+            <a href="index.html" class="header__logo">
+                <span class="logo__icon">🎬</span>
+                <div class="logo__text-group">
+                    <span class="logo__brand">ChillFlix</span>
+                    <span class="logo__sub">CINEMA LOUNGE</span>
+                </div>
+            </a>
+
+            <nav class="header__nav">
+                <a href="index.html" class="nav__link">Trang chủ</a>
+                <a href="explore.html" class="nav__link">Khám phá phim</a>
+                <a href="booking-food.html" class="nav__link">Đồ ăn &amp; Uống</a>
+                <a href="booking.html" class="btn-booking-pill">Đặt phòng</a>
+            </nav>
+
+            <!-- CỤM CÔNG CỤ BÊN PHẢI -->
+            <div class="header__actions">
+                <div class="header__search">
+                    <span class="search__icon">🔍</span>
+                    <input type="text" class="search__input" placeholder="Tìm phim, phòng chiếu..." />
+                </div>
+
+                <button id="themeToggle" class="action-btn" title="Chuyển chế độ Sáng / Tối">
+                    <span id="themeIcon">🌙</span>
+                </button>
+
+                <!-- Avatar Người dùng -->
+                <div class="user-dropdown-wrapper">
+                    <button id="userMenuBtn" class="avatar-btn">
+                        <span class="avatar-circle">👤</span>
+                        <span class="avatar-arrow">▾</span>
+                    </button>
+                    <div id="userDropdown" class="user-dropdown-menu">
+                        <div class="dropdown__header">
+                            <p class="dropdown__name">Khách xem phim</p>
+                            <p class="dropdown__rank">--</p>
+                        </div>
+                        <hr class="dropdown__divider" />
+                        <a href="profile.html" class="dropdown__item">Hồ sơ cá nhân</a>
+                        <a href="profile.html#history" class="dropdown__item">Lịch sử xem phim</a>
+                        <a href="profile.html#vouchers" class="dropdown__item">Ví Voucher của tôi (0)</a>
+                        <a href="admin/dashboard.html" class="dropdown__item" id="menuLinkAdmin" style="display: none; color: var(--primary);">⚙️ Quản trị rạp</a>
+                        <hr class="dropdown__divider" />
+                        <a href="login.html" id="btnLogout" class="dropdown__item dropdown__item--danger">Đăng xuất</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MOBILE DRAWER -->
+    <div id="drawerOverlay" class="drawer-overlay"></div>
+    <aside id="mobileDrawer" class="mobile-drawer">
+        <div class="drawer__header">
+            <div class="header__logo"><span class="logo__icon">🎬</span><span class="logo__brand">ChillFlix</span></div>
+            <button id="drawerCloseBtn" class="drawer-close-btn">✕</button>
+        </div>
+        <nav class="drawer__nav">
+            <a href="index.html" class="drawer__link"><span>🏠</span> Trang chủ</a>
+            <a href="explore.html" class="drawer__link"><span>🎞️</span> Khám phá phim</a>
+            <a href="booking-food.html" class="drawer__link"><span>🍿</span> Đồ ăn &amp; Thức uống</a>
+            <a href="booking.html" class="drawer__link drawer__link--highlight"><span>✨</span> Đặt phòng chiếu ngay</a>
+        </nav>
+    </aside>
+
+    <!-- ==================== 2. NỘI DUNG CHÍNH CHÍNH SÁCH ==================== -->
+    <main class="container policy-page-wrapper">
+        
+        <!-- HERO BANNER TIÊU ĐỀ -->
+        <section class="policy-hero-banner">
+            <span class="policy-tag-badge">✦ ĐIỀU KHOẢN VẬN HÀNH &amp; PHÁP LÝ</span>
+            <h1 class="policy-hero-title">Chính Sách &amp; Quy Định Rạp ChillFlix</h1>
+            <p class="policy-hero-sub">
+                Chào mừng bạn đến với ChillFlix Cinema Lounge. Để đảm bảo trải nghiệm điện ảnh riêng tư trọn vẹn và an toàn tuyệt đối, vui lòng đọc kỹ các quy định về đặt phòng, giữ chỗ, thanh toán và hủy đổi vé dưới đây.
+            </p>
+        </section>
+
+        <!-- BỐ CỤC 2 CỘT -->
+        <div class="policy-content-grid">
+            
+            <!-- CỘT TRÁI: MỤC LỤC ĐIỀU HƯỚNG NHANH -->
+            <aside class="policy-toc-sidebar">
+                <div class="toc-title">📑 MỤC LỤC ĐIỀU KHOẢN</div>
+                <ul class="toc-nav-list">
+                    <li class="toc-nav-item"><a href="#booking-rule">1. Quy định đặt phòng &amp; Giữ chỗ</a></li>
+                    <li class="toc-nav-item highlight"><a href="#cancel">2. Chính sách Hủy phòng &amp; Hoàn tiền</a></li>
+                    <li class="toc-nav-item"><a href="#privacy">3. Chính sách bảo mật dữ liệu</a></li>
+                    <li class="toc-nav-item"><a href="#smart-pin">4. Quy định mã PIN &amp; Check-in</a></li>
+                    <li class="toc-nav-item"><a href="#room-etiquette">5. Văn hóa phòng chiếu riêng tư</a></li>
+                    <li class="toc-nav-item"><a href="#loyalty">6. Điểm CinePoint &amp; Hội viên</a></li>
+                    <li class="toc-nav-item"><a href="#disclaimer">7. Bản quyền điện ảnh TMDB</a></li>
+                </ul>
+            </aside>
+
+            <!-- CỘT PHẢI: CHI TIẾT TỪNG MỤC -->
+            <article class="policy-article-body">
+
+                <!-- 1. QUY ĐỊNH ĐẶT PHÒNG -->
+                <div class="policy-card-block" id="booking-rule">
+                    <h2><span>📅</span> 1. Quy định Đặt phòng &amp; Cơ chế Giữ chỗ</h2>
+                    <p>ChillFlix hoạt động theo mô hình rạp chiếu tư nhân cao cấp (Boutique Cinema Lounge). Khách hàng thuê trọn vẹn không gian phòng chiếu theo giờ, tự do chọn tựa phim và ẩm thực F&amp;B đi kèm.</p>
+                    <ul>
+                        <li><strong>Khung giờ mở cửa:</strong> 09:00 – 23:00 hàng ngày (kể cả Thứ Bảy, Chủ Nhật và các ngày Lễ, Tết).</li>
+                        <li><strong>Thời lượng suất chiếu:</strong> Cố định tối thiểu từ 2.0 giờ trở lên (tính theo độ dài thực tế của bộ phim + 15 phút đón khách). Khách có thể chọn thêm nấc +30 phút hoặc +1.0 giờ để ăn uống, trò chuyện.</li>
+                        <li><strong>Thời gian giữ chỗ thanh toán:</strong> Khi tạo đơn ở Bước 3, hệ thống sẽ tạm khóa khung giờ đó trong đúng <strong>10 phút</strong> (`holdExpiresAt`) để khách chuyển khoản VietQR. Nếu quá 10 phút chưa nhận được tiền, đơn hàng sẽ tự động hết hạn (`expired`) và phòng được nhả tự động cho khách khác.</li>
+                        <li><strong>Đệm dọn phòng &amp; khử trùng UV:</strong> Mỗi suất chiếu luôn được hệ thống tự động cộng thêm <strong>15 phút đệm</strong> sau giờ kết thúc để nhân viên thay ga sofa, dọn rác và bật đèn chiếu tia cực tím khử khuẩn. Khách tiếp theo không thể đặt đè vào 15 phút này.</li>
+                    </ul>
+                </div>
+
+                <!-- 2. CHÍNH SÁCH HỦY PHÒNG & HOÀN TIỀN (ANCHOR #cancel ĐỒNG BỘ FOOTER) -->
+                <div class="policy-card-block" id="cancel">
+                    <h2><span>🛡</span> 2. Chính Sách Hủy Phòng &amp; Hoàn Tiền 100%</h2>
+                    <p>Chúng tôi thấu hiểu kế hoạch của bạn có thể thay đổi bất ngờ. ChillFlix áp dụng chính sách hủy đổi phòng minh bạch và linh hoạt:</p>
+                    
+                    <div class="policy-callout-box green">
+                        <strong>✓ HỦY TRƯỚC GIỜ BẮT ĐẦU TỪ 2 TIẾNG TRỞ LÊN:</strong><br>
+                        Khách hàng có thể tự bấm nút <em>"✕ Hủy đơn đặt phòng này"</em> trên trang Vé điện tử hoặc trong mục Lịch sử cá nhân. Hệ thống sẽ:
+                        <ul style="margin: 8px 0 0; padding-left: 18px;">
+                            <li>Hoàn tiền <strong>100%</strong> toàn bộ tiền phòng và tiền đồ ăn F&amp;B đã thanh toán.</li>
+                            <li>Tự động thu hồi lại số điểm CinePoint đã tích lũy từ đơn này.</li>
+                            <li>Ngay lập tức giải phóng phòng chiếu trên hệ thống để người khác có thể đặt.</li>
+                        </ul>
+                    </div>
+
+                    <div class="policy-callout-box red">
+                        <strong>✕ HỦY TRONG VÒNG DƯỚI 2 TIẾNG HOẶC VẮNG MẶT (NO-SHOW):</strong><br>
+                        Do tính chất phòng chiếu độc quyền đã được khóa riêng cho bạn và bếp đã chuẩn bị nguyên liệu F&amp;B tươi mới, các yêu cầu hủy trong vòng dưới 120 phút trước giờ chiếu sẽ <strong>không được hoàn lại tiền</strong>. Nhân viên rạp sẽ giữ phòng sẵn sàng cho bạn đến hết thời lượng suất chiếu đã đặt.
+                    </div>
+                </div>
+
+                <!-- 3. CHÍNH SÁCH BẢO MẬT DỮ LIỆU (#privacy) -->
+                <div class="policy-card-block" id="privacy">
+                    <h2><span>🔒</span> 3. Chính Sách Bảo Mật Dữ Liệu Khách Hàng</h2>
+                    <p>ChillFlix cam kết bảo vệ dữ liệu cá nhân theo đúng Nghị định 13/2023/NĐ-CP về Bảo vệ dữ liệu cá nhân của Việt Nam và các tiêu chuẩn bảo mật quốc tế:</p>
+                    <ul>
+                        <li><strong>Mã hóa mật khẩu 1 chiều:</strong> Mật khẩu của bạn được băm bằng thuật toán <strong>Bcrypt với 10 vòng muối (Salt rounds)</strong> trước khi lưu vào cơ sở dữ liệu MongoDB. Kể cả Quản trị viên hay Kỹ thuật viên hệ thống cũng không thể đọc được mật khẩu gốc của bạn.</li>
+                        <li><strong>Mã hóa đường truyền SSL 256-bit:</strong> Toàn bộ dữ liệu giao dịch, số điện thoại và email được mã hóa an toàn qua giao thức HTTPS.</li>
+                        <li><strong>Cam kết bảo mật tuyệt đối:</strong> Chúng tôi cam đoan không bán, trao đổi hoặc chia sẻ thông tin cá nhân của bạn cho bất kỳ đơn vị quảng cáo hay bên thứ ba nào.</li>
+                    </ul>
+                </div>
+
+                <!-- 4. QUY ĐỊNH MÃ PIN & CHECK-IN -->
+                <div class="policy-card-block" id="smart-pin">
+                    <h2><span>🔑</span> 4. Quy Định Mã PIN &amp; Quy Trình Check-in Phòng</h2>
+                    <p>Nhằm tôn trọng tối đa sự riêng tư của khách hàng, ChillFlix áp dụng hệ thống khóa cửa điện tử tự động:</p>
+                    <ul>
+                        <li><strong>Cấp mã PIN 4 số tự động:</strong> Ngay sau khi đơn hàng được xác nhận thanh toán (`confirmed`), hệ thống sẽ cấp một mã số bí mật gồm 4 chữ số (ví dụ: `4985`) hiển thị trên tấm vé điện tử của bạn.</li>
+                        <li><strong>Tự mở khóa phòng riêng tư:</strong> Khi đến rạp, bạn chỉ cần nhập 4 số này trên bàn phím cảm ứng trước cửa phòng chiếu để vào phòng mà không cần chờ nhân viên dẫn đường.</li>
+                        <li><strong>Đón khách sớm 10 phút:</strong> Mã PIN có hiệu lực mở cửa trước giờ chiếu 10 phút để bạn ổn định chỗ ngồi và sắp xếp đồ ăn nước uống.</li>
+                    </ul>
+                    <div class="policy-callout-box gold">
+                        <strong>Lưu ý:</strong> Tuyệt đối không chia sẻ mã PIN cho người không đi cùng nhóm để tránh tình trạng người lạ vào phòng của bạn.
+                    </div>
+                </div>
+
+                <!-- 5. VĂN HÓA PHÒNG CHIẾU -->
+                <div class="policy-card-block" id="room-etiquette">
+                    <h2><span>🛋</span> 5. Văn Hóa &amp; Quy Định Trong Phòng Chiếu</h2>
+                    <p>Để giữ gìn không gian giải trí sang trọng và văn minh cho cộng đồng:</p>
+                    <ul>
+                        <li><strong>Nghiêm cấm:</strong> Mang theo các chất kích thích, chất cấm, vũ khí, vật liệu cháy nổ hoặc các hành vi vi phạm pháp luật Việt Nam trong phòng chiếu. Rạp có quyền từ chối phục vụ và báo cơ quan chức năng nếu phát hiện vi phạm.</li>
+                        <li><strong>Bảo vệ thiết bị công nghệ cao:</strong> Phòng chiếu trang bị màn chiếu Laser 4K quang học và dàn loa âm thanh vòm Dolby Atmos giá trị cao. Quý khách vui lòng không chạm tay vào màn chiếu hoặc tự ý can thiệp vào tủ điện kỹ thuật.</li>
+                        <li><strong>Đồ ăn mang từ ngoài vào:</strong> ChillFlix phục vụ menu F&amp;B nóng hổi tại chỗ. Khách mang đồ ăn nặng mùi (như sầu riêng, mắm tôm) sẽ bị tính phụ phí vệ sinh và khử mùi buồng phòng 200.000đ.</li>
+                    </ul>
+                </div>
+
+                <!-- 6. ĐIỂM TÍCH LŨY CINEPOINT -->
+                <div class="policy-card-block" id="loyalty">
+                    <h2><span>⭐</span> 6. Chương Trình Tích Điểm CinePoint &amp; Hạng Hội Viên</h2>
+                    <p>Khách hàng đăng ký tài khoản tại ChillFlix được tham gia chương trình tích lũy điểm thưởng tự động:</p>
+                    <ul>
+                        <li><strong>Quy tắc tích điểm:</strong> Cứ mỗi <strong>10.000đ</strong> chi tiêu thực tế (tiền phòng + tiền F&amp;B) bạn được cộng <strong>+1 điểm CinePoint</strong> sau khi xem phim xong.</li>
+                        <li><strong>Cơ chế thăng hạng:</strong>
+                            <br>• <strong>Hạng Bạc (Silver):</strong> Đạt từ 500 điểm ➔ Giảm 5% đồ ăn F&amp;B, tặng voucher sinh nhật 100k.
+                            <br>• <strong>Hạng Vàng (Gold Elite):</strong> Đạt từ 1.500 điểm ➔ Giảm 10% tiền phòng mọi ngày trong tuần, nâng cấp bắp nước lớn miễn phí.
+                            <br>• <strong>Hạng Kim Cương (Diamond):</strong> Đạt từ 3.000 điểm ➔ Giảm 20% tiền phòng không giới hạn, tặng set Mocktail cao cấp hàng tháng.
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- 7. BẢN QUYỀN TMDB -->
+                <div class="policy-card-block" id="disclaimer">
+                    <h2><span>📜</span> 7. Tuyên Bố Bản Quyền Điện Ảnh (TMDB Attribution)</h2>
+                    <p>
+                        Toàn bộ dữ liệu phim, ảnh poster, thông tin đạo diễn, dàn diễn viên và video trailer trình chiếu trên website ChillFlix được cung cấp thông qua giao diện lập trình ứng dụng công khai của <strong>The Movie Database (TMDB)</strong>.
+                    </p>
+                    <div class="policy-callout-box gold">
+                        <span style="display: inline-block; background: var(--primary); color: var(--on-primary); font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 4px; margin-bottom: 4px;">TMDB API</span><br>
+                        <em>"This product uses the TMDB API but is not endorsed or certified by TMDB."</em><br>
+                        Dữ liệu này chỉ phục vụ mục đích cung cấp thông tin giải trí cho khách hàng đặt phòng xem phim riêng tư.
+                    </div>
+                </div>
+
+            </article>
+
+        </div>
+
+    </main>
+
+    <!-- ==================== 3. FOOTER 4 CỘT CHUẨN ĐỒNG BỘ 100% ==================== -->
+    <footer style="background: var(--surface); border-top: 1px solid var(--border); padding: 48px 0 24px; margin-top: 40px;">
+        <div class="container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 36px; margin-bottom: 36px;">
+            <div>
+                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 14px;">
+                    <span style="font-size: 26px;">🎬</span>
+                    <div style="display: flex; align-items: baseline; gap: 6px;">
+                        <span style="font-family: var(--font-serif); font-size: 22px; font-weight: 700; color: var(--primary);">ChillFlix</span>
+                        <span style="font-size: 11px; font-weight: 600; letter-spacing: 1px; color: var(--text-muted);">CINEMA LOUNGE</span>
+                    </div>
+                </div>
+                <p style="font-size: 13.5px; color: var(--text-muted); line-height: 1.6; margin-bottom: 12px;">
+                    Không gian thưởng thức điện ảnh tư nhân kết hợp cafe lãng mạn cao cấp chuẩn rạp 4K Dolby Atmos.
+                </p>
+                <p style="font-size: 12.5px; color: var(--text-muted); display: flex; align-items: center; gap: 6px;">
+                    <span>🕒</span> Mở cửa: <strong>09:00 – 23:00</strong> (Hàng ngày)
+                </p>
+            </div>
+
+            <div>
+                <h4 style="font-size: 14.5px; font-weight: 700; color: var(--text); margin-bottom: 14px; text-transform: uppercase;">Liên hệ &amp; Địa chỉ</h4>
+                <p style="font-size: 13px; color: var(--text-muted); line-height: 1.9; margin: 0;">
+                    📍 124 Hoàng Cầu, Q. Đống Đa, Hà Nội<br>
+                    📞 Hotline: <a href="tel:19006828" style="color: var(--text); text-decoration: none;"><strong>1900 6828</strong></a> - 0988 234 567<br>
+                    ✉️ <a href="mailto:booking@chillflix.vn" style="color: var(--primary); text-decoration: none;">booking@chillflix.vn</a>
+                </p>
+            </div>
+
+            <div>
+                <h4 style="font-size: 14.5px; font-weight: 700; color: var(--text); margin-bottom: 14px; text-transform: uppercase;">Chính sách &amp; Hỗ trợ</h4>
+                <ul style="list-style: none; padding: 0; margin: 0; font-size: 13px; line-height: 2.1;">
+                    <li><a href="privacy-policy.html" style="color: var(--primary); font-weight: 600; text-decoration: none;">Chính sách bảo mật thông tin</a></li>
+                    <li><a href="privacy-policy.html#cancel" style="color: var(--text-muted); text-decoration: none;">Quy định &amp; Hủy đổi phòng</a></li>
+                    <li><a href="profile.html#vouchers" style="color: var(--text-muted); text-decoration: none;">Hướng dẫn thanh toán &amp; Voucher</a></li>
+                    <li><a href="admin/dashboard.html" style="color: var(--primary); font-weight: 600; text-decoration: none;">⚙️ Cổng Quản trị viên (Admin)</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 style="font-size: 14.5px; font-weight: 700; color: var(--text); margin-bottom: 14px; text-transform: uppercase;">Chứng nhận Điện ảnh</h4>
+                <div style="background: var(--surface-2); padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--border);">
+                    <div style="display: inline-block; background: var(--primary); color: var(--on-primary); font-size: 10.5px; font-weight: 800; padding: 2px 6px; border-radius: 4px; margin-bottom: 6px;">TMDB API</div>
+                    <p style="font-size: 12px; color: var(--text-muted); line-height: 1.5; margin: 0;">
+                        This product uses the TMDB API but is not endorsed or certified by TMDB.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="container" style="border-top: 1px solid var(--border); padding-top: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; font-size: 12.5px; color: var(--text-muted);">
+            <div>© 2026 ChillFlix Private Cinema Lounge. All rights reserved.</div>
+            <div>Hệ thống phòng chiếu phim cafe riêng tư chuẩn 5 sao</div>
+        </div>
+    </footer>
+
+    <!-- Script Header Controller đồng bộ giao diện & Theme Sáng/Tối -->
+    <script type="module" src="js/components/header.js"></script>
+</body>
+
+</html>

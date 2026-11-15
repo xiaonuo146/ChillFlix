@@ -44,6 +44,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     await loadUserProfile();
     // 2. Tải danh sách vé từ Database
     await initHistorySection();
+    // 3. THÊM await ĐỂ ĐỢI TẢI XONG MỚI ĐẾM SỐ
+    await syncVouchersDisplay(); 
 });
 
 async function loadUserProfile() {
@@ -241,31 +243,80 @@ function setupTabSwitching() {
     checkHashRoute();
     window.addEventListener("hashchange", checkHashRoute);
 }
-function syncVouchersDisplay() {
+// ==========================================
+// 🌟 ĐỒNG BỘ VOUCHER ONLINE TỪ DATABASE (ADMIN TẮT LÀ BIẾN MẤT NGAY)
+// ==========================================
+async function syncVouchersDisplay() {
     let user = JSON.parse(localStorage.getItem("chillflix_user")) || {};
     let claimed = user.claimedVouchers || [];
 
-    // 1. ĐỒNG BỘ SỐ ĐẾM (TAB & HEADER)
+    // 1. Quét các mã đã từng dùng trong lịch sử
+    const usedFromHistory = (allHistoryBookings || [])
+        .map(b => b.voucherCode)
+        .filter(Boolean);
+    const usedVouchers = [...new Set([...(user.usedVouchers || []), ...usedFromHistory])];
+
+    // Lọc ra các mã thực tế còn dùng được trong ví
+    const activeClaimed = claimed.filter(code => !usedVouchers.includes(code));
+    const realCount = activeClaimed.length; //  CON SỐ THẬT DUY NHẤT
+
+    //  2. CẬP NHẬT ĐỒNG LOẠT: TAB, THẺ VÀ MENU GÓC PHẢI CÙNG 1 CON SỐ
     const badgeTab = document.getElementById("voucherCountBadge");
     const myCountBadge = document.getElementById("myVouchersCountBadge");
     const headerBadge = document.getElementById("menuLinkVouchers");
 
-    if (badgeTab) badgeTab.textContent = claimed.length;
-    if (myCountBadge) myCountBadge.textContent = `Đang có ${claimed.length} voucher`;
-    if (headerBadge) headerBadge.textContent = `Ví Voucher của tôi (${claimed.length})`;
+    if (badgeTab) badgeTab.textContent = realCount; // Tab hiện số thật
+    if (myCountBadge) myCountBadge.textContent = `Đang có ${realCount} voucher`;
+    if (headerBadge) headerBadge.textContent = `Ví Voucher của tôi (${realCount})`; // Góc phải hiện số thật
+
+    // Cập nhật lại vào localStorage để Header ở các trang khác cũng đồng bộ theo
+    user.claimedVouchers = activeClaimed;
+    user.usedVouchers = usedVouchers;
+    localStorage.setItem("chillflix_user", JSON.stringify(user));
 
     const myVouchersContainer = document.getElementById("myClaimedVouchersList");
     const availableContainer = document.getElementById("availableVouchersList");
 
     if (!myVouchersContainer || !availableContainer) return;
 
-    // 2. RENDER KHỐI 1: CÁC VOUCHER BẠN ĐÃ NHẬN (NẰM TRONG VÍ)
-    const myVouchers = SYSTEM_VOUCHERS.filter(v => claimed.includes(v.code));
+    // 🌟 3. GỌI API LẤY VOUCHER THẬT TỪ MONGODB (HỎI SERVER XEM MÃ NÀO ĐANG BẬT)
+    let currentPromos = [];
+    try {
+        const res = await API.getPromos();
+        if (res && res.data && res.data.length > 0) {
+            currentPromos = res.data;
+        }
+    } catch (e) {
+        console.warn("Lỗi tải voucher từ server:", e.message);
+    }
+
+    // Dự phòng nếu DB rỗng
+    if (currentPromos.length === 0) {
+        currentPromos = [
+            { code: "PHIM20", discountType: "percent", discountValue: 20, desc: "Giảm 20% tiền phòng cho thành viên mới.", exp: "31/12/2026", isActive: true },
+            { code: "CHILL10", discountType: "percent", discountValue: 10, desc: "Giảm 10% tổng đơn cho suất chiếu đêm từ 21:00 trở đi.", exp: "31/12/2026", isActive: true },
+            { code: "FNBCOUPLE", discountType: "fixed", discountValue: 45000, desc: "Tặng 1 phần bắp caramel (trị giá 45k) khi đặt phòng Couple.", exp: "30/11/2026", isActive: true }
+        ];
+    }
+
+    // Định dạng dữ liệu hiển thị
+    const formattedPromos = currentPromos.map(p => ({
+        code: p.code,
+        percent: p.discountType === 'percent' ? `${p.discountValue}%` : '🍿',
+        type: p.discountType === 'percent' ? 'GIẢM GIÁ' : 'QUÀ TẶNG',
+        desc: p.desc || (p.discountType === 'percent' ? `Giảm ${p.discountValue}% tiền phòng` : `Tặng món quà trị giá ${p.discountValue}đ`),
+        exp: p.exp || '31/12/2026',
+        bgColor: p.discountType === 'percent' ? 'var(--primary)' : 'var(--surface-hover)',
+        isActive: p.isActive !== false // Kiểm tra trạng thái kích hoạt từ Admin
+    }));
+
+    // 4. KHỐI 1: VÍ VOUCHER CỦA TÔI
+    const myVouchers = formattedPromos.filter(v => activeClaimed.includes(v.code));
     if (myVouchers.length === 0) {
         myVouchersContainer.innerHTML = `
             <div style="grid-column: 1 / -1; text-align: center; padding: 32px 16px; border: 1px dashed var(--border); border-radius: var(--radius-md);">
                 <p style="color: var(--text-muted); font-size: 13.5px; margin: 0;">
-                    Chưa có voucher nào trong ví của bạn. Hãy nhận mã ưu đãi ở bên dưới để sử dụng!
+                    Chưa có voucher khả dụng trong ví của bạn.
                 </p>
             </div>
         `;
@@ -284,7 +335,7 @@ function syncVouchersDisplay() {
                     <p>${v.desc}</p>
                     <div class="v-bottom">
                         <span>HSD: ${v.exp}</span>
-                        <button type="button" class="btn-copy-voucher" data-code="${v.code}" style="color: var(--success); font-weight: 700;">
+                        <button type="button" class="btn-copy-voucher" data-code="${v.code}" style="color: var(--success); font-weight: 700; background: none; border: none; cursor: pointer;">
                             📋 Sao chép mã
                         </button>
                     </div>
@@ -292,23 +343,27 @@ function syncVouchersDisplay() {
             </div>
         `).join('');
 
-        // Bắt sự kiện sao chép mã
         myVouchersContainer.querySelectorAll(".btn-copy-voucher").forEach(btn => {
             btn.onclick = () => {
                 const code = btn.dataset.code;
                 navigator.clipboard.writeText(code);
-                alert(`📋 Đã sao chép mã [${code}]! Bạn có thể dán vào ô Voucher khi thanh toán đặt phòng.`);
+                alert(`📋 Đã sao chép mã [${code}]! Bạn có thể dán vào ô Voucher khi thanh toán.`);
             };
         });
     }
 
-    // 3. RENDER KHỐI 2: CÁC VOUCHER CHƯA NHẬN (NHẬN XONG SẼ BIẾN MẤT KHỎI ĐÂY)
-    const availableVouchers = SYSTEM_VOUCHERS.filter(v => !claimed.includes(v.code));
+    // 🌟 5. KHỐI 2: KHO VOUCHER ĐANG PHÁT HÀNH
+    // ĐIỀU KIỆN SỐNG CÒN: Chỉ hiện mã ĐANG ĐƯỢC ADMIN BẬT (v.isActive === true) VÀ CHƯA NHẬN VÀ CHƯA DÙNG!
+    // NẾU ADMIN GẠT TẮT ➔ BIẾN MẤT HOÀN TOÀN KHỎI GIAO DIỆN KHÁCH!
+    const availableVouchers = formattedPromos.filter(v => 
+        v.isActive === true && !activeClaimed.includes(v.code) && !usedVouchers.includes(v.code)
+    );
+
     if (availableVouchers.length === 0) {
         availableContainer.innerHTML = `
             <div style="grid-column: 1 / -1; text-align: center; padding: 28px 16px; border: 1px dashed var(--border); border-radius: var(--radius-md);">
                 <p style="color: var(--text-muted); font-size: 13.5px; margin: 0;">
-                    ✨ Bạn đã thu thập hết toàn bộ voucher hiện có vào ví của mình! Hãy chờ đợt khuyến mãi tiếp theo từ Admin nhé.
+                    ✨ Hiện tại rạp chưa có thêm voucher mới nào đang phát hành.
                 </p>
             </div>
         `;
@@ -332,17 +387,19 @@ function syncVouchersDisplay() {
             </div>
         `).join('');
 
-        // Bắt sự kiện bấm Nhận: Tự lưu vào ví và BIẾN MẤT khỏi kho
         availableContainer.querySelectorAll(".btn-claim-single-voucher").forEach(btn => {
-            btn.onclick = () => {
+            btn.onclick = async () => {
                 const code = btn.dataset.code;
+                try {
+                    await API.claimVoucherOnline(code);
+                } catch (e) {}
+
                 claimed.push(code);
                 user.claimedVouchers = claimed;
                 localStorage.setItem("chillflix_user", JSON.stringify(user));
 
-                // Chạy lại hàm để mã biến mất khỏi kho và nhảy lên ví
-                syncVouchersDisplay();
-                alert(`🎉 Chúc mừng! Đã chuyển thành công voucher [${code}] vào Ví của bạn!`);
+                await syncVouchersDisplay();
+                alert(`🎉 Đã chuyển voucher [${code}] vào Ví của bạn!`);
             };
         });
     }

@@ -199,23 +199,27 @@
                     </div>
                 </section>
 
-                <!-- KHỐI BIỂU ĐỒ 2: CƠ CẤU DOANH THU & HIỆU SUẤT THEO PHÒNG (CHIA 2 CỘT) -->
-                <section class="bottom-split-grid" style="grid-template-columns: 1fr 1.3fr !important; margin-bottom: 24px;">
+                <!-- KHỐI BIỂU ĐỒ 2: CƠ CẤU DOANH THU & HIỆU SUẤT THEO PHÒNG (ĐÃ FIX KHUNG CHUẨN ĐẸP) -->
+                <section class="bottom-split-grid" style="grid-template-columns: 1fr 1.3fr !important; gap: 24px; margin-bottom: 24px;">
                     
                     <!-- Cột 1: Cơ cấu Nguồn thu Doughnut -->
-                    <div class="urgent-tasks-panel" style="padding: 24px;">
-                        <h3 style="font-size: 16px; margin: 0 0 6px; color: var(--text);">🍩 Tỷ Trọng Nguồn Thu</h3>
-                        <small style="color: var(--text-muted); display: block; margin-bottom: 16px;">Phân bổ giữa Tiền phòng và Combo F&amp;B</small>
-                        <div style="height: 220px; position: relative;">
+                    <div class="urgent-tasks-panel" style="padding: 24px; display: flex; flex-direction: column;">
+                        <h3 style="font-size: 16px; margin: 0 0 4px; color: var(--text);">🍩 Tỷ Trọng Nguồn Thu</h3>
+                        <small style="color: var(--text-muted); display: block; margin-bottom: 12px;">Phân bổ giữa Tiền phòng và Combo F&amp;B</small>
+                        
+                        <!-- Khung cố định chiều cao 240px, căn giữa hoàn hảo -->
+                        <div style="height: 240px; position: relative; width: 100%; display: flex; align-items: center; justify-content: center;">
                             <canvas id="revenueSourceDoughnutChart"></canvas>
                         </div>
                     </div>
 
                     <!-- Cột 2: Doanh thu theo Loại phòng Bar -->
-                    <div class="revenue-overview-panel" style="padding: 24px;">
-                        <h3 style="font-size: 16px; margin: 0 0 6px; color: var(--text);">🚪 Doanh Thu Theo Không Gian Phòng</h3>
-                        <small style="color: var(--text-muted); display: block; margin-bottom: 16px;">Hiệu suất khai thác giữa Phòng Couple, Nhóm 4 và VIP</small>
-                        <div style="height: 220px; position: relative;">
+                    <div class="revenue-overview-panel" style="padding: 24px; display: flex; flex-direction: column;">
+                        <h3 style="font-size: 16px; margin: 0 0 4px; color: var(--text);">🚪 Doanh Thu Theo Không Gian Phòng</h3>
+                        <small style="color: var(--text-muted); display: block; margin-bottom: 12px;">Hiệu suất khai thác giữa Phòng Couple, Nhóm 4 và VIP</small>
+                        
+                        <!-- Khung cố định chiều cao 240px -->
+                        <div style="height: 240px; position: relative; width: 100%;">
                             <canvas id="roomPerformanceBarChart"></canvas>
                         </div>
                     </div>

@@ -1,157 +1,43 @@
 /* ==========================================================================
    CHILLFLIX - BƯỚC 2: ĐỒ ĂN & THỨC UỐNG 
    ========================================================================== */
+import { API } from '../apiClient.js';
 
-// 1. DANH SÁCH THỰC ĐƠN 
-const menuItems = [
-    // ===== COMBO ƯU ĐÃI =====
-    {
-        id: 1,
-        name: "Combo Couple Cine",
-        category: "combo",
-        tag: "Bán chạy",
-        description: "1 Bắp phô mai lớn + 2 Trà đào cam sả + Khăn ướt thơm",
-        price: 99000,
-        originalPrice: 125000,
-        imageUrl: "https://images.unsplash.com/photo-1585647347483-22b66260dfff?auto=format&fit=crop&w=600&q=80"
-    },
-    {
-        id: 2,
-        name: "Combo Bắp Nước Tiết Kiệm",
-        category: "combo",
-        tag: "Best Seller",
-        description: "1 Bắp bơ lớn tự chọn vị + 1 Nước ngọt ướp lạnh",
-        price: 75000,
-        originalPrice: 95000,
-        imageUrl: "https://images.unsplash.com/photo-1578849278619-e73505e9610f?auto=format&fit=crop&w=600&q=80"
-    },
-    {
-        id: 3,
-        name: "Combo Party Nhóm 4",
-        category: "combo",
-        tag: "Nhóm 4 người",
-        description: "2 Bắp mix lớn + 1 Nachos sốt phô mai + 4 Trà trái cây",
-        price: 169000,
-        originalPrice: 215000,
-        imageUrl: "https://images.unsplash.com/photo-1513456852971-30c0b8199d4d?auto=format&fit=crop&w=600&q=80"
-    },
-    {
-        id: 4,
-        name: "Combo Đêm Muộn Chill",
-        category: "combo",
-        tag: "Sau 21:00",
-        description: "1 Khoai tây múi cau giòn nóng + 2 Trà hoa cúc mật ong ấm",
-        price: 85000,
-        originalPrice: 105000,
-        imageUrl: "https://images.unsplash.com/photo-1576107232684-1279f390859f?auto=format&fit=crop&w=600&q=80"
-    },
-
-    // ===== ĐỒ UỐNG PHA CHẾ =====
-    {
-        id: 5,
-        name: "Trà Đào Cam Sả Ủ Lạnh",
-        category: "drink",
-        tag: "Bán chạy",
-        description: "Vị trà thanh mát, đào ngâm giòn ngọt, thoảng hương sả tươi",
-        price: 38000,
-        imageUrl: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=600&q=80"
-    },
-    {
-        id: 6,
-        name: "Trà Sữa Bơ Nướng Cine",
-        category: "drink",
-        tag: "Hot Trend",
-        description: "Trà Oolong nướng đậm vị quyện lớp kem bơ sánh mịn béo ngậy",
-        price: 45000,
-        imageUrl: "https://images.unsplash.com/photo-1558857563-b371033873b8?auto=format&fit=crop&w=600&q=80"
-    },
-    {
-        id: 7,
-        name: "Cà Phê Muối Kem Béo",
-        category: "drink",
-        description: "Cà phê pha phin truyền thống phủ lớp kem muối mặn dịu",
-        price: 35000,
-        imageUrl: "https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?auto=format&fit=crop&w=600&q=80"
-    },
-    {
-        id: 8,
-        name: "Trà Hoa Cúc Mật Ong",
-        category: "drink",
-        tag: "Thư giãn",
-        description: "Hoa cúc sấy lạnh kết hợp mật ong rừng giúp thư giãn tinh thần",
-        price: 39000,
-        imageUrl: "https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=600&q=80"
-    },
-    {
-        id: 9,
-        name: "Matcha Latte Kem Sữa",
-        category: "drink",
-        description: "Bột Matcha Nhật Bản đánh bông cùng sữa tươi thanh trùng",
-        price: 42000,
-        imageUrl: "https://images.unsplash.com/photo-1515823064-d6e0c04616a7?auto=format&fit=crop&w=600&q=80"
-    },
-    {
-        id: 10,
-        name: "Soda Việt Quất Bạc Hà",
-        category: "drink",
-        description: "Sảng khoái lăn tăn gas cùng mứt việt quất và lá bạc hà tươi",
-        price: 38000,
-        imageUrl: "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=600&q=80"
-    },
-    {
-        id: 11,
-        name: "Coca-Cola / Sprite Tươi",
-        category: "drink",
-        description: "Lon 320ml ướp lạnh sâu kèm ly đá viên tinh khiết",
-        price: 22000,
-        imageUrl: "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?auto=format&fit=crop&w=600&q=80"
-    },
-
-    // ===== BẮP RANG & SNACK NÓNG =====
-    {
-        id: 12,
-        name: "Bắp Phô Mai Caramel Mix",
-        category: "food",
-        tag: "Bán chạy",
-        description: "Bắp nổ tươi tại chỗ, áo đều sốt caramel và bột phô mai béo thơm",
-        price: 49000,
-        imageUrl: "https://images.unsplash.com/photo-1505686994434-e3cc5abf1330?auto=format&fit=crop&w=600&q=80"
-    },
-    {
-        id: 13,
-        name: "Nachos Giòn & Sốt Phô Mai",
-        category: "food",
-        tag: "Mới",
-        description: "Bánh ngô Mexico giòn tan chấm sốt phô mai ấm và salsa cà chua",
-        price: 55000,
-        imageUrl: "https://images.unsplash.com/photo-1582169296194-e4d644c48063?auto=format&fit=crop&w=600&q=80"
-    },
-    {
-        id: 14,
-        name: "Khoai Tây Múi Cau Thảo Mộc",
-        category: "food",
-        description: "Khoai tây nguyên vỏ chiên vàng giòn lắc lá hương thảo",
-        price: 35000,
-        imageUrl: "https://images.unsplash.com/photo-1630384060421-cb20d0e0649d?auto=format&fit=crop&w=600&q=80"
-    },
-    {
-        id: 15,
-        name: "Gà Popcorn Chiên Giòn",
-        category: "food",
-        description: "Gà viên chiên nóng giòn rụm dùng kèm tương ớt mận",
-        price: 59000,
-        imageUrl: "https://images.unsplash.com/photo-1562967914-608f82629710?auto=format&fit=crop&w=600&q=80"
-    },
-    {
-        id: 16,
-        name: "Xúc Xích Đức Áp Chảo",
-        category: "food",
-        description: "Xúc xích xông khói khía mặt nướng thơm lừng kèm mù tạt mật ong",
-        price: 39000,
-        imageUrl: "https://images.unsplash.com/photo-1619740455993-9e612b1af08a?auto=format&fit=crop&w=600&q=80"
-    }
+// 🌟 KHAI BÁO BIẾN LET (ĐỂ GÁN ĐƯỢC DỮ LIỆU TỪ DATABASE)
+// Chỉ giữ 2-3 món dự phòng cực nhẹ phòng khi mất mạng hoàn toàn
+let menuItems = [
+    { id: 1, name: "Combo Couple Cine", category: "combo", tag: "Bán chạy", description: "1 Bắp phô mai lớn + 2 Trà đào cam sả", price: 99000, originalPrice: 125000, imageUrl: "https://images.unsplash.com/photo-1585647347483-22b66260dfff?w=400", isAvailable: true },
+    { id: 5, name: "Trà Đào Cam Sả Ủ Lạnh", category: "drink", tag: "Bán chạy", description: "Vị trà thanh mát, đào ngâm giòn ngọt", price: 38000, imageUrl: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=400", isAvailable: true },
+    { id: 12, name: "Bắp Phô Mai Caramel Mix", category: "food", tag: "Bán chạy", description: "Bắp nổ tươi tại chỗ, sốt caramel phô mai", price: 49000, imageUrl: "https://images.unsplash.com/photo-1505686994434-e3cc5abf1330?w=400", isAvailable: true }
 ];
 
+// 🌟 HÀM ĐỌC THỰC ĐƠN TỪ DATABASE MONGODB VỀ
+async function syncMenuFromDatabase() {
+    try {
+        const res = await API.getMenuItems();
+        if (res && res.data && res.data.length > 0) {
+            menuItems = res.data.map((item, index) => ({
+                id: item._id || (index + 1),
+                name: item.name,
+                category: item.category,
+                tag: item.tag,
+                description: item.description,
+                price: item.price,
+                originalPrice: item.originalPrice,
+                imageUrl: item.imageUrl,
+                isAvailable: item.isAvailable !== false
+            }));
+
+            // Vẽ lại ngay lập tức khi nhận được thực đơn mới nhất từ DB
+            renderMenu();
+            renderCart();
+        }
+    } catch (e) {
+        console.warn("⚠️ Không kết nối được Backend, dùng tạm thực đơn offline:", e.message);
+    }
+}
+
+syncMenuFromDatabase();
 // 2. BẢNG TRA TÊN & ĐƠN GIÁ PHÒNG ĐỒNG BỘ TỪ BƯỚC 1
 const ROOM_NAMES = {
     couple: "Nest Couple A",
@@ -181,12 +67,11 @@ try {
 const cart = {};
 let currentCategory = "all";
 
-// Khôi phục món đã chọn nếu khách quay lại trang này
 if (bookingData && Array.isArray(bookingData.foods)) {
     bookingData.foods.forEach(item => {
-        const id = Number(item.id);
+        const id = item.id; 
         const qty = Number(item.quantity);
-        if (menuItems.some(m => m.id === id) && qty > 0) {
+        if (menuItems.some(m => String(m.id) === String(id)) && qty > 0) {
             cart[id] = qty;
         }
     });
@@ -262,8 +147,7 @@ function renderBookingContext() {
     if (stripRoomPrice) stripRoomPrice.textContent = formatMoney(roomPrice);
     if (foodRoom) foodRoom.textContent = rName;
 }
-
-// 7. HIỂN THỊ LƯỚI MÓN ĂN
+// 7. HIỂN THỊ LƯỚI MÓN ĂN (ĐÃ CẬP NHẬT: TỰ ĐỘNG KHÓA KHI ADMIN BÁO HẾT HÀNG)
 function renderMenu() {
     const keyword = (foodSearch?.value || "").trim().toLocaleLowerCase("vi-VN");
 
@@ -296,9 +180,13 @@ function renderMenu() {
         const card = document.createElement("article");
         card.className = "food-card";
 
-        // Huy hiệu giảm giá hoặc bán chạy
+        // 🌟 KIỂM TRA TRẠNG THÁI TỪ ADMIN (isAvailable: false là hết hàng)
+        const isOutOfStock = item.isAvailable === false;
+
         let badgeHTML = "";
-        if (item.originalPrice) {
+        if (isOutOfStock) {
+            badgeHTML = `<span class="food-card-badge" style="background: var(--danger); color: #fff;">TẠM HẾT HÀNG</span>`;
+        } else if (item.originalPrice) {
             const saved = item.originalPrice - item.price;
             badgeHTML = `<span class="food-card-badge">Tiết kiệm ${formatMoney(saved)}</span>`;
         } else if (item.tag) {
@@ -310,28 +198,34 @@ function renderMenu() {
             : "";
 
         card.innerHTML = `
-            <div class="food-card-image">
+            <div class="food-card-image" style="${isOutOfStock ? 'filter: grayscale(0.85); opacity: 0.6;' : ''}">
                 ${badgeHTML}
                 <img src="${item.imageUrl}" alt="${item.name}" loading="lazy" />
             </div>
             <div class="food-card-content">
-                <h3>${item.name}</h3>
+                <h3 style="${isOutOfStock ? 'color: var(--text-muted); text-decoration: line-through;' : ''}">${item.name}</h3>
                 <p>${item.description}</p>
                 <div class="food-card-bottom">
                     <div class="food-price-box">
                         ${oldPriceHTML}
-                        <strong class="food-price">${formatMoney(item.price)}</strong>
+                        <strong class="food-price" style="${isOutOfStock ? 'color: var(--text-muted);' : ''}">${formatMoney(item.price)}</strong>
                     </div>
-                    <button type="button" class="food-add-button" aria-label="Thêm ${item.name}">+</button>
+                    ${isOutOfStock 
+                        ? `<button type="button" class="food-add-button" disabled style="background: var(--surface-2); color: var(--text-muted); cursor: not-allowed; border: 1px solid var(--border);">✕</button>`
+                        : `<button type="button" class="food-add-button" aria-label="Thêm ${item.name}">+</button>`
+                    }
                 </div>
             </div>
         `;
 
-        card.querySelector(".food-add-button").addEventListener("click", () => {
-            cart[item.id] = (cart[item.id] || 0) + 1;
-            renderCart();
-            saveCartState();
-        });
+        // Chỉ cho phép bấm thêm nếu món còn hàng
+        if (!isOutOfStock) {
+            card.querySelector(".food-add-button").addEventListener("click", () => {
+                cart[item.id] = (cart[item.id] || 0) + 1;
+                renderCart();
+                saveCartState();
+            });
+        }
 
         foodGrid.appendChild(card);
     });

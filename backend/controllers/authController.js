@@ -119,3 +119,19 @@ exports.getMe = async (req, res) => {
         res.status(500).json({ status: 'error', message: err.message });
     }
 };
+exports.claimVoucher = async (req, res, next) => {
+    try {
+        const { code } = req.body;
+        if (!code) return res.status(400).json({ status: 'error', message: 'Thiếu mã voucher' });
+
+        const user = await User.findByIdAndUpdate(
+            req.user._id,
+            { $addToSet: { claimedVouchers: code.toUpperCase() } },
+            { new: true }
+        ).select('-passwordHash');
+
+        res.json({ status: 'success', message: 'Đã lưu voucher vào tài khoản', user });
+    } catch (err) {
+        next(err);
+    }
+};

@@ -38,9 +38,25 @@ export const API = {
     getMyBookings: () => fetchAPI('/api/bookings/my'),
     cancelBooking: (code) => fetchAPI(`/api/bookings/cancel/${code}`, { method: 'PATCH' }),
 
+    // F&B Menu API
+    getMenuItems: (params = '') => fetchAPI(`/api/menu${params}`),
+    createMenuItem: (payload) => fetchAPI('/api/menu', { method: 'POST', body: payload }),
+    updateMenuItem: (id, payload) => fetchAPI(`/api/menu/${id}`, { method: 'PUT', body: payload }),
+    toggleMenuAvailability: (id, isAvailable) => fetchAPI(`/api/menu/${id}/availability`, { method: 'PATCH', body: { isAvailable } }),
+    deleteMenuItem: (id) => fetchAPI(`/api/menu/${id}`, { method: 'DELETE' }),
+
+    // Voucher API
+    getPromos: () => fetchAPI('/api/promo'),
+    createPromo: (payload) => fetchAPI('/api/promo', { method: 'POST', body: payload }),
+    togglePromoStatus: (code, isActive) => fetchAPI(`/api/promo/${code}/status`, { method: 'PATCH', body: { isActive } }),
+    deletePromo: (code) => fetchAPI(`/api/promo/${code}`, { method: 'DELETE' }),
+    validatePromoOnline: (payload) => fetchAPI('/api/promo/validate', { method: 'POST', body: payload }),
+    claimVoucherOnline: (code) => fetchAPI('/api/auth/claim-voucher', { method: 'POST', body: { code } }),
     // Admin
     getAdminBookings: () => fetchAPI('/api/admin/bookings'),
-    checkinBooking: (code) => fetchAPI(`/api/admin/bookings/${code}/checkin`, { method: 'PATCH' })
+    checkinBooking: (code) => fetchAPI(`/api/admin/bookings/${code}/checkin`, { method: 'PATCH' }),
+    getAdminAnalyticsOnline: () => fetchAPI('/api/admin/analytics')
+
 };
 
 export const api = API;

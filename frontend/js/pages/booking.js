@@ -146,7 +146,7 @@ function renderTimeSelect() {
     timeSlots.forEach(t => {
         const opt = document.createElement("option");
         opt.value = t;
-        opt.textContent = `${t} ${t === "18:30" ? "🔥 (Giờ Hot Buổi Tối)" : ""}`;
+        opt.textContent = `${t} ${t === "18:30" ? " (Giờ Hot Buổi Tối)" : ""}`;
         if (t === selectedTime) opt.selected = true;
         select.appendChild(opt);
     });

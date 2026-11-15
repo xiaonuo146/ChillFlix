@@ -25,7 +25,7 @@ const bookingSchema = new mongoose.Schema({
     blockedUntil: { type: Date, required: true },
 
     foods: [{
-        id: Number,
+        id: { type: mongoose.Schema.Types.Mixed }, 
         name: String,
         price: Number,
         quantity: Number

@@ -6,5 +6,5 @@ const { protect } = require('../middlewares/authMiddleware');
 router.post('/register', authController.register);
 router.post('/login', authController.login);
 router.get('/me', protect, authController.getMe);
-
+router.post('/claim-voucher', protect, authController.claimVoucher);
 module.exports = router;

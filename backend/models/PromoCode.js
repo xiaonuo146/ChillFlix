@@ -8,6 +8,8 @@ const promoCodeSchema = new mongoose.Schema({
     minOrderAmount: { type: Number, default: 0 },
     validFromHour: { type: Number }, // Ví dụ 21 cho CHILL10
     requiredRoomCategory: { type: String }, // 'couple' cho FNBCOUPLE
+    exp: { type: String, default: '2026-12-31' },  
+    desc: { type: String, default: '' },
     isActive: { type: Boolean, default: true }
 }, { timestamps: true });
 

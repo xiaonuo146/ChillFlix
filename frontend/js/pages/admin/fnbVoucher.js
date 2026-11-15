@@ -1,38 +1,13 @@
 /* ==========================================================================
-   CHILLFLIX ADMIN - F&B & VOUCHER CONTROLLER
+   CHILLFLIX ADMIN - F&B & VOUCHER CONTROLLER (ĐỒNG BỘ 100% DATABASE)
    ========================================================================== */
+import { API } from '../../apiClient.js';
 
 function formatMoney(amount) {
     return new Intl.NumberFormat("vi-VN").format(Math.max(0, Math.round(Number(amount) || 0))) + "đ";
 }
 
-// 1. DANH SÁCH 16 MÓN GỐC CHUẨN CỦA QUÁN
-const DEFAULT_MENU = [
-    { id: 1, name: "Combo Couple Cine", category: "combo", tag: "Bán chạy", description: "1 Bắp phô mai lớn + 2 Trà đào cam sả + Khăn ướt thơm", price: 99000, originalPrice: 125000, imageUrl: "https://images.unsplash.com/photo-1585647347483-22b66260dfff?w=400", isAvailable: true },
-    { id: 2, name: "Combo Bắp Nước Tiết Kiệm", category: "combo", tag: "Best Seller", description: "1 Bắp bơ lớn tự chọn vị + 1 Nước ngọt ướp lạnh", price: 75000, originalPrice: 95000, imageUrl: "https://images.unsplash.com/photo-1578849278619-e73505e9610f?w=400", isAvailable: true },
-    { id: 3, name: "Combo Party Nhóm 4", category: "combo", tag: "Nhóm 4 người", description: "2 Bắp mix lớn + 1 Nachos sốt phô mai + 4 Trà trái cây", price: 169000, originalPrice: 215000, imageUrl: "https://images.unsplash.com/photo-1513456852971-30c0b8199d4d?w=400", isAvailable: true },
-    { id: 4, name: "Combo Đêm Muộn Chill", category: "combo", tag: "Sau 21:00", description: "1 Khoai tây múi cau giòn nóng + 2 Trà hoa cúc mật ong ấm", price: 85000, originalPrice: 105000, imageUrl: "https://images.unsplash.com/photo-1576107232684-1279f390859f?w=400", isAvailable: true },
-    { id: 5, name: "Trà Đào Cam Sả Ủ Lạnh", category: "drink", tag: "Bán chạy", description: "Vị trà thanh mát, đào ngâm giòn ngọt, thoảng hương sả tươi", price: 38000, imageUrl: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=400", isAvailable: true },
-    { id: 6, name: "Trà Sữa Bơ Nướng Cine", category: "drink", tag: "Hot Trend", description: "Trà Oolong nướng đậm vị quyện lớp kem bơ sánh mịn béo ngậy", price: 45000, imageUrl: "https://images.unsplash.com/photo-1558857563-b371033873b8?w=400", isAvailable: true },
-    { id: 7, name: "Cà Phê Muối Kem Béo", category: "drink", tag: "", description: "Cà phê pha phin truyền thống phủ lớp kem muối mặn dịu", price: 35000, imageUrl: "https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?w=400", isAvailable: true },
-    { id: 8, name: "Trà Hoa Cúc Mật Ong", category: "drink", tag: "Thư giãn", description: "Hoa cúc sấy lạnh kết hợp mật ong rừng giúp thư giãn tinh thần", price: 39000, imageUrl: "https://images.unsplash.com/photo-1576092768241-dec231879fc3?w=400", isAvailable: true },
-    { id: 9, name: "Matcha Latte Kem Sữa", category: "drink", tag: "", description: "Bột Matcha Nhật Bản đánh bông cùng sữa tươi thanh trùng", price: 42000, imageUrl: "https://images.unsplash.com/photo-1515823064-d6e0c04616a7?w=400", isAvailable: true },
-    { id: 10, name: "Soda Việt Quất Bạc Hà", category: "drink", tag: "", description: "Sảng khoái lăn tăn gas cùng mứt việt quất và lá bạc hà tươi", price: 38000, imageUrl: "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?w=400", isAvailable: true },
-    { id: 11, name: "Coca-Cola / Sprite Tươi", category: "drink", tag: "", description: "Lon 320ml ướp lạnh sâu kèm ly đá viên tinh khiết", price: 22000, imageUrl: "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=400", isAvailable: true },
-    { id: 12, name: "Bắp Phô Mai Caramel Mix", category: "food", tag: "Bán chạy", description: "Bắp nổ tươi tại chỗ, áo đều sốt caramel và bột phô mai béo thơm", price: 49000, imageUrl: "https://images.unsplash.com/photo-1505686994434-e3cc5abf1330?w=400", isAvailable: true },
-    { id: 13, name: "Nachos Giòn & Sốt Phô Mai", category: "food", tag: "Mới", description: "Bánh ngô Mexico giòn tan chấm sốt phô mai ấm và salsa cà chua", price: 55000, imageUrl: "https://images.unsplash.com/photo-1582169296194-e4d644c48063?w=400", isAvailable: true },
-    { id: 14, name: "Khoai Tây Múi Cau Thảo Mộc", category: "food", tag: "", description: "Khoai tây nguyên vỏ chiên vàng giòn lắc lá hương thảo", price: 35000, imageUrl: "https://images.unsplash.com/photo-1630384060421-cb20d0e0649d?w=400", isAvailable: true },
-    { id: 15, name: "Gà Popcorn Chiên Giòn", category: "food", tag: "", description: "Gà viên chiên nóng giòn rụm dùng kèm tương ớt mận", price: 59000, imageUrl: "https://images.unsplash.com/photo-1562967914-608f82629710?w=400", isAvailable: true },
-    { id: 16, name: "Xúc Xích Đức Áp Chảo", category: "food", tag: "", description: "Xúc xích xông khói khía mặt nướng thơm lừng kèm mù tạt mật ong", price: 39000, imageUrl: "https://images.unsplash.com/photo-1619740455993-9e612b1af08a?w=400", isAvailable: true }
-];
-
-// 2. DANH SÁCH VOUCHER GỐC
-const DEFAULT_VOUCHERS = [
-    { code: "PHIM20", discountType: "percent", discountValue: 20, appliesTo: "room", exp: "2026-12-31", desc: "Giảm 20% tiền phòng cho thành viên mới", isActive: true },
-    { code: "CHILL10", discountType: "percent", discountValue: 10, appliesTo: "total", exp: "2026-12-31", desc: "Giảm 10% tổng đơn cho suất chiếu đêm từ 21:00", isActive: true },
-    { code: "FNBCOUPLE", discountType: "fixed", discountValue: 45000, appliesTo: "fnb", exp: "2026-11-30", desc: "Tặng 1 phần bắp caramel khi đặt phòng Couple", isActive: true }
-];
-
+// 🌟 KHÔNG CẦN HARDCODE 16 MÓN NỮA - ĐỂ MẢNG TRỐNG TỰ LOAD TỪ API
 let fnbList = [];
 let voucherList = [];
 let currentActiveTab = "food"; // "food" hoặc "voucher"
@@ -47,26 +22,50 @@ document.addEventListener("DOMContentLoaded", () => {
     setupModals();
 });
 
-// NẠP DỮ LIỆU
-function loadData() {
+// 🌟 LẤY TRỰC TIẾP TỪ MONGODB QUA API
+async function loadData() {
     try {
-        const savedFnb = localStorage.getItem("chillflix_admin_menu");
-        fnbList = savedFnb ? JSON.parse(savedFnb) : DEFAULT_MENU;
+        const resMenu = await API.getMenuItems();
+        if (resMenu && resMenu.data) {
+            fnbList = resMenu.data.map(item => ({
+                id: item._id, // Dùng ID thật của MongoDB
+                name: item.name,
+                category: item.category,
+                price: item.price,
+                originalPrice: item.originalPrice,
+                description: item.description,
+                imageUrl: item.imageUrl,
+                tag: item.tag,
+                isAvailable: item.isAvailable !== false
+            }));
+        }
     } catch (e) {
-        fnbList = DEFAULT_MENU;
+        console.warn("Lỗi tải Menu từ Database:", e.message);
     }
 
     try {
-        const savedVouchers = localStorage.getItem("chillflix_admin_vouchers");
-        voucherList = savedVouchers ? JSON.parse(savedVouchers) : DEFAULT_VOUCHERS;
+        const resPromo = await API.getPromos();
+        if (resPromo && resPromo.data) {
+            voucherList = resPromo.data;
+        }
     } catch (e) {
-        voucherList = DEFAULT_VOUCHERS;
+        console.warn("Lỗi tải Voucher từ Database:", e.message);
     }
 
     updateKpis();
     renderFnbTable();
     renderVoucherTable();
 }
+
+// 2. DANH SÁCH VOUCHER GỐC
+const DEFAULT_VOUCHERS = [
+    { code: "PHIM20", discountType: "percent", discountValue: 20, appliesTo: "room", exp: "2026-12-31", desc: "Giảm 20% tiền phòng cho thành viên mới", isActive: true },
+    { code: "CHILL10", discountType: "percent", discountValue: 10, appliesTo: "total", exp: "2026-12-31", desc: "Giảm 10% tổng đơn cho suất chiếu đêm từ 21:00", isActive: true },
+    { code: "FNBCOUPLE", discountType: "fixed", discountValue: 45000, appliesTo: "fnb", exp: "2026-11-30", desc: "Tặng 1 phần bắp caramel khi đặt phòng Couple", isActive: true }
+];
+
+
+
 
 function saveData() {
     localStorage.setItem("chillflix_admin_menu", JSON.stringify(fnbList));
@@ -154,9 +153,16 @@ function renderFnbTable() {
             </td>
         `;
 
-        // Bật/tắt trạng thái Còn/Hết hàng
-        tr.querySelector(".toggle-fnb-status").addEventListener("change", (e) => {
+       // Bật/tắt trạng thái Còn/Hết hàng gọi API lưu MongoDB
+        tr.querySelector(".toggle-fnb-status").addEventListener("change", async (e) => {
             item.isAvailable = e.target.checked;
+            try {
+                if (item.id && typeof item.id === 'string') {
+                    await API.toggleMenuAvailability(item.id, item.isAvailable);
+                }
+            } catch (err) {
+                console.warn("Lưu offline tạm:", err.message);
+            }
             saveData();
             renderFnbTable();
         });
@@ -165,13 +171,18 @@ function renderFnbTable() {
         tr.querySelector(".btn-edit-fnb").addEventListener("click", () => openEditFnbModal(item));
 
         // Xóa món
-        tr.querySelector(".btn-del-fnb").addEventListener("click", () => {
-            if (confirm(`Xóa món [${item.name}] khỏi thực đơn?`)) {
-                fnbList = fnbList.filter(f => f.id !== item.id);
-                saveData();
-                renderFnbTable();
-            }
-        });
+        tr.querySelector(".btn-del-fnb").addEventListener("click", async () => {
+                    if (confirm(`Xóa món [${item.name}] khỏi thực đơn?`)) {
+                        try {
+                            await API.deleteMenuItem(item.id);
+                        } catch (err) {
+                            console.warn("Lỗi xóa món:", err.message);
+                        }
+                        fnbList = fnbList.filter(f => String(f.id) !== String(item.id));
+                        saveData();
+                        renderFnbTable();
+                    }
+                });
 
         tbody.appendChild(tr);
     });
@@ -228,16 +239,28 @@ function renderVoucherTable() {
             </td>
         `;
 
-        tr.querySelector(".toggle-voucher-status").addEventListener("change", (e) => {
+        tr.querySelector(".toggle-voucher-status").addEventListener("change", async (e) => {
             v.isActive = e.target.checked;
+            try {
+                // Gửi lệnh cập nhật trạng thái về Backend
+                await API.togglePromoStatus(v.code, v.isActive);
+                console.log(`🏷️ Đã cập nhật trạng thái voucher [${v.code}]: ${v.isActive ? 'KÍCH HOẠT' : 'TẠM TẮT'}`);
+            } catch (err) {
+                console.warn("Lỗi lưu trạng thái voucher trên server:", err.message);
+            }
             saveData();
             renderVoucherTable();
         });
 
         tr.querySelector(".btn-edit-voucher").addEventListener("click", () => openEditVoucherModal(v));
 
-        tr.querySelector(".btn-del-voucher").addEventListener("click", () => {
-            if (confirm(`Xác nhận xóa vĩnh viễn voucher [${v.code}]?`)) {
+        tr.querySelector(".btn-del-voucher").addEventListener("click", async () => {
+            if (confirm(`Xác nhận xóa vĩnh viễn voucher [${v.code}] khỏi hệ thống?`)) {
+                try {
+                    await API.deletePromo(v.code); // Xóa trong MongoDB
+                } catch (err) {
+                    console.warn("Lỗi xóa voucher:", err.message);
+                }
                 voucherList = voucherList.filter(item => item.code !== v.code);
                 saveData();
                 renderVoucherTable();
@@ -349,7 +372,7 @@ function setupModals() {
     });
 
     // SUBMIT FORM MÓN F&B
-    document.getElementById("formFnbItem")?.addEventListener("submit", (e) => {
+    document.getElementById("formFnbItem")?.addEventListener("submit", async (e) => {
         e.preventDefault();
         const id = document.getElementById("fnbItemId").value;
         const name = document.getElementById("fnbItemName").value.trim();
@@ -360,42 +383,35 @@ function setupModals() {
         const img = document.getElementById("fnbItemImg").value.trim();
         const desc = document.getElementById("fnbItemDesc").value.trim();
 
-        if (id) {
-            // Sửa
-            const item = fnbList.find(f => f.id === Number(id));
-            if (item) {
-                item.name = name;
-                item.category = category;
-                item.price = price;
-                item.originalPrice = origPrice;
-                item.tag = tag;
-                if (img) item.imageUrl = img;
-                item.description = desc;
-            }
-        } else {
-            // Thêm mới
-            const newId = Date.now();
-            fnbList.unshift({
-                id: newId,
-                name,
-                category,
-                price,
-                originalPrice: origPrice,
-                tag,
-                imageUrl: img || "https://images.unsplash.com/photo-1585647347483-22b66260dfff?w=400",
-                description: desc,
-                isAvailable: true
-            });
-        }
+        const payload = {
+            name,
+            category,
+            price,
+            originalPrice: origPrice,
+            tag,
+            imageUrl: img || "https://images.unsplash.com/photo-1585647347483-22b66260dfff?w=400",
+            description: desc
+        };
 
-        saveData();
-        renderFnbTable();
-        closeAll();
-        alert("✅ Đã cập nhật thực đơn F&B thành công!");
+        try {
+            if (id) {
+                // Sửa món
+                await API.updateMenuItem(id, payload);
+            } else {
+                // Thêm món mới vào MongoDB
+                await API.createMenuItem(payload);
+            }
+
+            await loadData(); // Tải lại danh sách mới nhất từ Database
+            closeAll();
+            alert("✅ Đã lưu món F&B vào Database thành công!");
+        } catch (err) {
+            alert("⚠️ Lỗi lưu món: " + (err.message || "Không thể kết nối server"));
+        }
     });
 
-    // SUBMIT FORM VOUCHER
-    document.getElementById("formVoucherItem")?.addEventListener("submit", (e) => {
+    //2. SUBMIT FORM VOUCHER 
+    document.getElementById("formVoucherItem")?.addEventListener("submit", async (e) => {
         e.preventDefault();
         const oldCode = document.getElementById("voucherItemOldCode").value;
         const code = document.getElementById("vCode").value.trim().toUpperCase();
@@ -405,37 +421,73 @@ function setupModals() {
         const exp = document.getElementById("vExp").value || "2026-12-31";
         const desc = document.getElementById("vDesc").value.trim();
 
-        if (oldCode) {
-            const v = voucherList.find(item => item.code === oldCode);
-            if (v) {
-                v.code = code;
-                v.discountType = discountType;
-                v.discountValue = discountValue;
-                v.appliesTo = appliesTo;
-                v.exp = exp;
-                v.desc = desc;
+        try {
+            if (oldCode) {
+                await API.deletePromo(oldCode).catch(() => {});
             }
-        } else {
-            if (voucherList.some(item => item.code === code)) {
-                return alert("⚠️ Mã voucher này đã tồn tại trong hệ thống!");
-            }
-            voucherList.unshift({
+
+            // Gửi lưu vào MongoDB
+            await API.createPromo({
                 code,
                 discountType,
                 discountValue,
                 appliesTo,
                 exp,
-                desc,
-                isActive: true
+                desc
             });
-        }
 
-        saveData();
-        renderVoucherTable();
-        closeAll();
-        alert(`✅ Đã lưu mã voucher [${code}] thành công! Khách hàng có thể áp dụng mã này khi đặt phòng.`);
+            await loadData();
+            closeAll();
+            alert(` Đã lưu mã voucher [${code}] vào Database thành công!`);
+        } catch (err) {
+            alert("⚠️ " + (err.message || "Mã voucher này đã tồn tại trong hệ thống!"));
+        }
     });
-}
+// SUBMIT FORM VOUCHER 
+    document.getElementById("formVoucherItem")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const oldCode = document.getElementById("voucherItemOldCode").value;
+        const code = document.getElementById("vCode").value.trim().toUpperCase();
+        const discountType = document.getElementById("vType").value;
+        const discountValue = Number(document.getElementById("vValue").value) || 10;
+        const appliesTo = document.getElementById("vAppliesTo").value;
+        const exp = document.getElementById("vExp").value || "2026-12-31";
+        const desc = document.getElementById("vDesc").value.trim();
+
+        const payload = {
+            code,
+            discountType,
+            discountValue,
+            appliesTo,
+            exp,
+            desc
+        };
+
+        try {
+            if (oldCode) {
+                // Sửa voucher
+                // (Chức năng này bạn chưa có API, chúng ta sẽ để sau nếu cần)
+                const v = voucherList.find(item => item.code === oldCode);
+                if (v) {
+                    Object.assign(v, payload);
+                }
+            } else {
+                // 🌟 TẠO MỚI VOUCHER VÀ LƯU THẲNG LÊN SERVER
+                await API.createPromo(payload);
+            }
+
+            closeAll();
+            alert(`✅ Đã lưu mã voucher [${code}] vào hệ thống thành công!`);
+
+            // Tải lại toàn bộ dữ liệu từ server để bảng cập nhật
+            await loadData();
+
+        } catch (err) {
+            alert("⚠️ " + (err.message || "Không thể lưu voucher!"));
+        }
+    });
+} // <-- Kết thúc hàm setupModals()
 
 function openEditFnbModal(item) {
     document.getElementById("fnbModalTitle").textContent = "Chỉnh Sửa Món F&B";

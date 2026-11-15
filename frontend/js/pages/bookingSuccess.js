@@ -126,8 +126,12 @@ function renderDigitalTicket() {
     const statusTag = document.getElementById("ticketStatusTag");
     const pinEl = document.getElementById("ticketSmartPin");
 
+    const qrContainer = document.getElementById("ticketQrCanvas");
+    const qrSubtext = document.querySelector(".qr-subtext");
+
     if (!isCancelled) {
         if (isPaid) {
+            // 1. KHI ĐÃ THANH TOÁN: Mở khóa toàn bộ
             if (statusTag) {
                 statusTag.textContent = "• ĐÃ XÁC NHẬN (ĐÃ THANH TOÁN)";
                 statusTag.style.color = "var(--success)";
@@ -137,7 +141,14 @@ function renderDigitalTicket() {
                 pinEl.style.color = "var(--primary)";
                 pinEl.style.fontSize = "26px";
             }
+            if (qrSubtext) {
+                qrSubtext.textContent = "Đưa mã này cho nhân viên khi đến quán để nhận phòng";
+            }
+            // Vẽ mã QR thật
+            generateCheckinQr(orderCode);
+
         } else {
+            // 2. KHI CHƯA DUYỆT TIỀN: Khóa cả PIN lẫn QR
             if (statusTag) {
                 statusTag.textContent = "• CHỜ XÁC NHẬN CHUYỂN KHOẢN";
                 statusTag.style.color = "var(--warning)";
@@ -145,10 +156,21 @@ function renderDigitalTicket() {
             if (pinEl) {
                 pinEl.textContent = "🔒 ĐANG KHÓA (CHỜ DUYỆT TIỀN)";
                 pinEl.style.color = "var(--warning)";
-                pinEl.style.fontSize = "14px";
+                pinEl.style.fontSize = "13px";
+            }
+            // Khóa khung QR, hiển thị ổ khóa mờ
+            if (qrContainer) {
+                qrContainer.innerHTML = `
+                    <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; height: 100%; background: #f0f0f0; border-radius: 6px; color: #888;">
+                        <span style="font-size: 32px; margin-bottom: 4px;">🔒</span>
+                        <strong style="font-size: 11px; color: #555;">CHƯA KÍCH HOẠT</strong>
+                    </div>
+                `;
+            }
+            if (qrSubtext) {
+                qrSubtext.innerHTML = `<span style="color: var(--warning);">⚠️ Mã QR check-in sẽ tự động hiển thị sau khi hệ thống nhận được tiền.</span>`;
             }
         }
-        generateCheckinQr(orderCode);
     }
 
     // Đồ ăn F&B & Tổng tiền
