@@ -1,16 +1,13 @@
 /* ==========================================================================
-   CHILLFLIX ADMIN - F&B & VOUCHER CONTROLLER (ĐỒNG BỘ 100% DATABASE)
+   CHILLFLIX ADMIN - F&B & VOUCHER (FULL CODE ĐÃ LỌC SẠCH)
    ========================================================================== */
 import { API } from '../../apiClient.js';
+import { formatMoney } from '../../utils/formatters.js';
+import { showToast } from '../../utils/toast.js';
 
-function formatMoney(amount) {
-    return new Intl.NumberFormat("vi-VN").format(Math.max(0, Math.round(Number(amount) || 0))) + "đ";
-}
-
-// 🌟 KHÔNG CẦN HARDCODE 16 MÓN NỮA - ĐỂ MẢNG TRỐNG TỰ LOAD TỪ API
 let fnbList = [];
 let voucherList = [];
-let currentActiveTab = "food"; // "food" hoặc "voucher"
+let currentActiveTab = "food";
 let currentSearch = "";
 let currentCategory = "all";
 
@@ -22,13 +19,12 @@ document.addEventListener("DOMContentLoaded", () => {
     setupModals();
 });
 
-// 🌟 LẤY TRỰC TIẾP TỪ MONGODB QUA API
 async function loadData() {
     try {
         const resMenu = await API.getMenuItems();
         if (resMenu && resMenu.data) {
             fnbList = resMenu.data.map(item => ({
-                id: item._id, // Dùng ID thật của MongoDB
+                id: item._id,
                 name: item.name,
                 category: item.category,
                 price: item.price,
@@ -57,23 +53,12 @@ async function loadData() {
     renderVoucherTable();
 }
 
-// 2. DANH SÁCH VOUCHER GỐC
-const DEFAULT_VOUCHERS = [
-    { code: "PHIM20", discountType: "percent", discountValue: 20, appliesTo: "room", exp: "2026-12-31", desc: "Giảm 20% tiền phòng cho thành viên mới", isActive: true },
-    { code: "CHILL10", discountType: "percent", discountValue: 10, appliesTo: "total", exp: "2026-12-31", desc: "Giảm 10% tổng đơn cho suất chiếu đêm từ 21:00", isActive: true },
-    { code: "FNBCOUPLE", discountType: "fixed", discountValue: 45000, appliesTo: "fnb", exp: "2026-11-30", desc: "Tặng 1 phần bắp caramel khi đặt phòng Couple", isActive: true }
-];
-
-
-
-
 function saveData() {
     localStorage.setItem("chillflix_admin_menu", JSON.stringify(fnbList));
     localStorage.setItem("chillflix_admin_vouchers", JSON.stringify(voucherList));
     updateKpis();
 }
 
-// CẬP NHẬT 4 THẺ SỐ LIỆU KPI
 function updateKpis() {
     const totalFood = fnbList.length;
     const availFood = fnbList.filter(f => f.isAvailable).length;
@@ -89,20 +74,13 @@ function updateKpis() {
     setText("countTabVoucher", voucherList.length);
 }
 
-// ==========================================
-// RENDER BẢNG THỰC ĐƠN F&B
-// ==========================================
 function renderFnbTable() {
     const tbody = document.getElementById("fnbTableBody");
     if (!tbody) return;
     tbody.innerHTML = "";
 
     let list = [...fnbList];
-
-    if (currentCategory !== "all") {
-        list = list.filter(item => item.category === currentCategory);
-    }
-
+    if (currentCategory !== "all") list = list.filter(item => item.category === currentCategory);
     if (currentSearch) {
         list = list.filter(item => 
             item.name.toLowerCase().includes(currentSearch) || 
@@ -123,7 +101,6 @@ function renderFnbTable() {
 
     list.forEach(item => {
         const tr = document.createElement("tr");
-
         tr.innerHTML = `
             <td>
                 <div style="display: flex; align-items: center; gap: 12px;">
@@ -153,7 +130,6 @@ function renderFnbTable() {
             </td>
         `;
 
-       // Bật/tắt trạng thái Còn/Hết hàng gọi API lưu MongoDB
         tr.querySelector(".toggle-fnb-status").addEventListener("change", async (e) => {
             item.isAvailable = e.target.checked;
             try {
@@ -165,39 +141,35 @@ function renderFnbTable() {
             }
             saveData();
             renderFnbTable();
+            showToast(`Món [${item.name}]: ${item.isAvailable ? 'Mở bán' : 'Báo hết hàng'}`, "info");
         });
 
-        // Sửa món
         tr.querySelector(".btn-edit-fnb").addEventListener("click", () => openEditFnbModal(item));
 
-        // Xóa món
         tr.querySelector(".btn-del-fnb").addEventListener("click", async () => {
-                    if (confirm(`Xóa món [${item.name}] khỏi thực đơn?`)) {
-                        try {
-                            await API.deleteMenuItem(item.id);
-                        } catch (err) {
-                            console.warn("Lỗi xóa món:", err.message);
-                        }
-                        fnbList = fnbList.filter(f => String(f.id) !== String(item.id));
-                        saveData();
-                        renderFnbTable();
-                    }
-                });
+            if (confirm(`Xóa món [${item.name}] khỏi thực đơn?`)) {
+                try {
+                    await API.deleteMenuItem(item.id);
+                    showToast(`Đã xóa món [${item.name}]!`, "success");
+                } catch (err) {
+                    showToast("Lỗi xóa món: " + err.message, "error");
+                }
+                fnbList = fnbList.filter(f => String(f.id) !== String(item.id));
+                saveData();
+                renderFnbTable();
+            }
+        });
 
         tbody.appendChild(tr);
     });
 }
 
-// ==========================================
-// RENDER BẢNG VOUCHER KHUYẾN MÃI
-// ==========================================
 function renderVoucherTable() {
     const tbody = document.getElementById("voucherTableBody");
     if (!tbody) return;
     tbody.innerHTML = "";
 
     let list = [...voucherList];
-
     if (currentSearch) {
         list = list.filter(v => v.code.toLowerCase().includes(currentSearch) || (v.desc && v.desc.toLowerCase().includes(currentSearch)));
     }
@@ -207,15 +179,10 @@ function renderVoucherTable() {
         return;
     }
 
-    const appMap = {
-        room: "Tiền giờ phòng",
-        total: "Tổng hóa đơn",
-        fnb: "Ẩm thực F&B"
-    };
+    const appMap = { room: "Tiền giờ phòng", total: "Tổng hóa đơn", fnb: "Ẩm thực F&B" };
 
     list.forEach(v => {
         const tr = document.createElement("tr");
-
         const valText = v.discountType === "percent" ? `${v.discountValue}%` : formatMoney(v.discountValue);
 
         tr.innerHTML = `
@@ -242,11 +209,10 @@ function renderVoucherTable() {
         tr.querySelector(".toggle-voucher-status").addEventListener("change", async (e) => {
             v.isActive = e.target.checked;
             try {
-                // Gửi lệnh cập nhật trạng thái về Backend
                 await API.togglePromoStatus(v.code, v.isActive);
-                console.log(`🏷️ Đã cập nhật trạng thái voucher [${v.code}]: ${v.isActive ? 'KÍCH HOẠT' : 'TẠM TẮT'}`);
+                showToast(`Voucher [${v.code}]: ${v.isActive ? 'KÍCH HOẠT' : 'TẠM TẮT'}`, "info");
             } catch (err) {
-                console.warn("Lỗi lưu trạng thái voucher trên server:", err.message);
+                console.warn("Lỗi lưu voucher:", err.message);
             }
             saveData();
             renderVoucherTable();
@@ -255,11 +221,12 @@ function renderVoucherTable() {
         tr.querySelector(".btn-edit-voucher").addEventListener("click", () => openEditVoucherModal(v));
 
         tr.querySelector(".btn-del-voucher").addEventListener("click", async () => {
-            if (confirm(`Xác nhận xóa vĩnh viễn voucher [${v.code}] khỏi hệ thống?`)) {
+            if (confirm(`Xác nhận xóa vĩnh viễn voucher [${v.code}]?`)) {
                 try {
-                    await API.deletePromo(v.code); // Xóa trong MongoDB
+                    await API.deletePromo(v.code);
+                    showToast(`Đã xóa voucher [${v.code}]!`, "success");
                 } catch (err) {
-                    console.warn("Lỗi xóa voucher:", err.message);
+                    showToast("Lỗi xóa voucher: " + err.message, "error");
                 }
                 voucherList = voucherList.filter(item => item.code !== v.code);
                 saveData();
@@ -271,9 +238,6 @@ function renderVoucherTable() {
     });
 }
 
-// ==========================================
-// CHUYỂN ĐỔI TAB & ĐỒNG BỘ LINK HASH #vouchers
-// ==========================================
 function setupTabSwitching() {
     const tabBtnFood = document.getElementById("tabBtnFood");
     const tabBtnVoucher = document.getElementById("tabBtnVoucher");
@@ -306,39 +270,21 @@ function setupTabSwitching() {
         }
     }
 
-    tabBtnFood?.addEventListener("click", () => {
-        window.location.hash = "";
-        switchTab("food");
-    });
+    tabBtnFood?.addEventListener("click", () => { window.location.hash = ""; switchTab("food"); });
+    tabBtnVoucher?.addEventListener("click", () => { window.location.hash = "vouchers"; switchTab("voucher"); });
 
-    tabBtnVoucher?.addEventListener("click", () => {
-        window.location.hash = "vouchers";
-        switchTab("voucher");
-    });
-
-    // Tự động nhận diện hash trên URL
-    if (window.location.hash === "#vouchers") {
-        switchTab("voucher");
-    }
-
+    if (window.location.hash === "#vouchers") switchTab("voucher");
     window.addEventListener("hashchange", () => {
         if (window.location.hash === "#vouchers") switchTab("voucher");
         else switchTab("food");
     });
 }
 
-// ==========================================
-// FORM MODAL THÊM / SỬA MÓN & VOUCHER
-// ==========================================
 function setupModals() {
     const addBtn = document.getElementById("btnOpenAddModal");
-
-    // Modal F&B
     const fnbDrawer = document.getElementById("modalFnbBox");
     const fnbOverlay = document.getElementById("modalFnbOverlay");
     const closeFnb = document.getElementById("btnCloseFnbModal");
-
-    // Modal Voucher
     const vDrawer = document.getElementById("modalVoucherBox");
     const vOverlay = document.getElementById("modalVoucherOverlay");
     const closeV = document.getElementById("btnCloseVoucherModal");
@@ -371,7 +317,7 @@ function setupModals() {
         }
     });
 
-    // SUBMIT FORM MÓN F&B
+    // SUBMIT MÓN F&B (DÙNG SHOWTOAST)
     document.getElementById("formFnbItem")?.addEventListener("submit", async (e) => {
         e.preventDefault();
         const id = document.getElementById("fnbItemId").value;
@@ -384,33 +330,25 @@ function setupModals() {
         const desc = document.getElementById("fnbItemDesc").value.trim();
 
         const payload = {
-            name,
-            category,
-            price,
-            originalPrice: origPrice,
-            tag,
+            name, category, price,
+            originalPrice: origPrice, tag,
             imageUrl: img || "https://images.unsplash.com/photo-1585647347483-22b66260dfff?w=400",
             description: desc
         };
 
         try {
-            if (id) {
-                // Sửa món
-                await API.updateMenuItem(id, payload);
-            } else {
-                // Thêm món mới vào MongoDB
-                await API.createMenuItem(payload);
-            }
+            if (id) await API.updateMenuItem(id, payload);
+            else await API.createMenuItem(payload);
 
-            await loadData(); // Tải lại danh sách mới nhất từ Database
+            await loadData();
             closeAll();
-            alert("✅ Đã lưu món F&B vào Database thành công!");
+            showToast("✅ Đã lưu món F&B vào Database thành công!", "success");
         } catch (err) {
-            alert("⚠️ Lỗi lưu món: " + (err.message || "Không thể kết nối server"));
+            showToast(err.message || "Không thể lưu món ăn!", "error");
         }
     });
 
-    //2. SUBMIT FORM VOUCHER 
+    // SUBMIT VOUCHER (DUY NHẤT 1 HÀM, DÙNG SHOWTOAST)
     document.getElementById("formVoucherItem")?.addEventListener("submit", async (e) => {
         e.preventDefault();
         const oldCode = document.getElementById("voucherItemOldCode").value;
@@ -422,72 +360,17 @@ function setupModals() {
         const desc = document.getElementById("vDesc").value.trim();
 
         try {
-            if (oldCode) {
-                await API.deletePromo(oldCode).catch(() => {});
-            }
-
-            // Gửi lưu vào MongoDB
-            await API.createPromo({
-                code,
-                discountType,
-                discountValue,
-                appliesTo,
-                exp,
-                desc
-            });
+            if (oldCode) await API.deletePromo(oldCode).catch(() => {});
+            await API.createPromo({ code, discountType, discountValue, appliesTo, exp, desc });
 
             await loadData();
             closeAll();
-            alert(` Đã lưu mã voucher [${code}] vào Database thành công!`);
+            showToast(`🎟 Đã phát hành mã Voucher [${code}] thành công!`, "success");
         } catch (err) {
-            alert("⚠️ " + (err.message || "Mã voucher này đã tồn tại trong hệ thống!"));
+            showToast(err.message || "Mã voucher này đã tồn tại trong hệ thống!", "error");
         }
     });
-// SUBMIT FORM VOUCHER 
-    document.getElementById("formVoucherItem")?.addEventListener("submit", async (e) => {
-        e.preventDefault();
-
-        const oldCode = document.getElementById("voucherItemOldCode").value;
-        const code = document.getElementById("vCode").value.trim().toUpperCase();
-        const discountType = document.getElementById("vType").value;
-        const discountValue = Number(document.getElementById("vValue").value) || 10;
-        const appliesTo = document.getElementById("vAppliesTo").value;
-        const exp = document.getElementById("vExp").value || "2026-12-31";
-        const desc = document.getElementById("vDesc").value.trim();
-
-        const payload = {
-            code,
-            discountType,
-            discountValue,
-            appliesTo,
-            exp,
-            desc
-        };
-
-        try {
-            if (oldCode) {
-                // Sửa voucher
-                // (Chức năng này bạn chưa có API, chúng ta sẽ để sau nếu cần)
-                const v = voucherList.find(item => item.code === oldCode);
-                if (v) {
-                    Object.assign(v, payload);
-                }
-            } else {
-                // 🌟 TẠO MỚI VOUCHER VÀ LƯU THẲNG LÊN SERVER
-                await API.createPromo(payload);
-            }
-
-            closeAll();
-            alert(`✅ Đã lưu mã voucher [${code}] vào hệ thống thành công!`);
-
-            // Tải lại toàn bộ dữ liệu từ server để bảng cập nhật
-            await loadData();
-
-        } catch (err) {
-            alert("⚠️ " + (err.message || "Không thể lưu voucher!"));
-        }
-    });
-} // <-- Kết thúc hàm setupModals()
+}
 
 function openEditFnbModal(item) {
     document.getElementById("fnbModalTitle").textContent = "Chỉnh Sửa Món F&B";

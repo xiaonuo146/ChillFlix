@@ -37,7 +37,9 @@ export const API = {
     getTicket: (code) => fetchAPI(`/api/bookings/ticket/${code}`),
     getMyBookings: () => fetchAPI('/api/bookings/my'),
     cancelBooking: (code) => fetchAPI(`/api/bookings/cancel/${code}`, { method: 'PATCH' }),
-
+    getRooms: (category = '') => fetchAPI(`/api/rooms${category ? `?category=${category}` : ''}`),
+    updateCategoryStatus: (cat, isActive) => fetchAPI(`/api/rooms/category/${cat}/status`, { method: 'PATCH', body: { isActive } }),
+    updateRoomStatus: (id, payload) => fetchAPI(`/api/rooms/${id}/status`, { method: 'PATCH', body: payload }),
     // F&B Menu API
     getMenuItems: (params = '') => fetchAPI(`/api/menu${params}`),
     createMenuItem: (payload) => fetchAPI('/api/menu', { method: 'POST', body: payload }),
@@ -55,7 +57,7 @@ export const API = {
     // Admin
     getAdminBookings: () => fetchAPI('/api/admin/bookings'),
     checkinBooking: (code) => fetchAPI(`/api/admin/bookings/${code}/checkin`, { method: 'PATCH' }),
-    getAdminAnalyticsOnline: () => fetchAPI('/api/admin/analytics')
+    getAdminAnalyticsOnline: (range = '7days') => fetchAPI(`/api/admin/analytics?range=${range}`),
 
 };
 

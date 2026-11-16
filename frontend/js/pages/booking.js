@@ -1,7 +1,7 @@
 /* ==========================================================================
    CHILLFLIX - BƯỚC 1: CHỌN PHIM & PHÒNG CHIẾU 
    ========================================================================== */
-
+import { formatMoney } from '../utils/formatters.js';
 import { getMovieDetails } from "../api.js";
 import { CONFIG } from "../config.js";
 
@@ -158,34 +158,38 @@ function renderTimeSelect() {
 }
 
 // 4. CHỌN PHÒNG & THỜI LƯỢNG
-function setupRoomSelection() {
+async function setupRoomSelection() {
+    let activeRoomsFromDB = [];
+    try {
+        const res = await fetch('http://localhost:5000/api/rooms');
+        const json = await res.json();
+        activeRoomsFromDB = json.data || [];
+    } catch(e) {}
+
     const roomCards = document.querySelectorAll(".rich-room-card");
     roomCards.forEach(card => {
         const rId = card.dataset.roomId;
-        if (rId === selectedRoomId) card.classList.add("active");
-        else card.classList.remove("active");
+        
+        // Kiểm tra xem phân khúc này có bị Admin tắt trong MongoDB không
+        const isClosed = activeRoomsFromDB.length > 0 && 
+            activeRoomsFromDB.filter(r => r.roomType === rId || r.roomId.startsWith(rId)).every(r => r.isActive === false);
+
+        if (isClosed) {
+            card.style.opacity = "0.5";
+            card.style.pointerEvents = "none"; // Khóa không cho bấm
+            const tag = card.querySelector(".room-avail-tag");
+            if (tag) {
+                tag.textContent = "⚠️ Đang bảo trì / Tạm ngưng";
+                tag.style.color = "var(--danger)";
+            }
+        }
 
         card.addEventListener("click", () => {
+            if (isClosed) return;
             roomCards.forEach(c => c.classList.remove("active"));
             card.classList.add("active");
             selectedRoomId = rId;
             updateSummary();
-        });
-    });
-
-    // Lọc loại phòng
-    document.querySelectorAll(".category-chip").forEach(chip => {
-        chip.addEventListener("click", () => {
-            document.querySelectorAll(".category-chip").forEach(c => c.classList.remove("active"));
-            chip.classList.add("active");
-            const filter = chip.dataset.filter;
-            roomCards.forEach(card => {
-                if (filter === "all" || card.dataset.category === filter) {
-                    card.style.display = "flex";
-                } else {
-                    card.style.display = "none";
-                }
-            });
         });
     });
 }

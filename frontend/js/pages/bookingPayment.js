@@ -1,6 +1,9 @@
 /* ==========================================================================
-   CHILLFLIX - BƯỚC 3: XÁC NHẬN & THANH TOÁN (ĐÃ NỐI API VOUCHER & XÓA MÃ ĐÃ DÙNG)
+   CHILLFLIX - BƯỚC 3: XÁC NHẬN & THANH TOÁN (FULL CODE ĐÃ LỌC SẠCH)
    ========================================================================== */
+import { storage } from '../utils/storage.js';
+import { formatMoney } from '../utils/formatters.js';
+import { showToast } from '../utils/toast.js';
 import { API } from '../apiClient.js';
 
 let bookingData = null;
@@ -26,10 +29,6 @@ if (!bookingData || !bookingData.date) {
         grandTotal: 240000
     };
     sessionStorage.setItem("chillflixBooking", JSON.stringify(bookingData));
-}
-
-function formatMoney(amount) {
-    return new Intl.NumberFormat("vi-VN").format(Math.max(0, Math.round(Number(amount) || 0))) + "đ";
 }
 
 function setText(id, val) {
@@ -61,20 +60,17 @@ function renderBooking() {
     setText("paymentFoodTotal", formatMoney(foodTotal));
     setText("paymentFoodCount", `${foods.reduce((sum, i) => sum + (i.quantity || 0), 0)} món`);
 
-    // Tự động điền thông tin tài khoản đang đăng nhập
-    try {
-        const rawUser = localStorage.getItem("chillflix_user");
-        if (rawUser) {
-            const u = JSON.parse(rawUser);
-            const nameInput = document.getElementById("customerName");
-            const phoneInput = document.getElementById("customerPhone");
-            const emailInput = document.getElementById("customerEmail");
+    // Tự động điền thông tin tài khoản đang đăng nhập (Dùng storage.getUser sạch sẽ)
+    const u = storage.getUser();
+    if (u) {
+        const nameInput = document.getElementById("customerName");
+        const phoneInput = document.getElementById("customerPhone");
+        const emailInput = document.getElementById("customerEmail");
 
-            if (nameInput && !nameInput.value) nameInput.value = u.fullName || "Trần Văn An";
-            if (phoneInput && !phoneInput.value) phoneInput.value = u.phone || "0912345678";
-            if (emailInput && !emailInput.value) emailInput.value = u.email || "khachhang@chillflix.vn";
-        }
-    } catch (e) {}
+        if (nameInput && !nameInput.value) nameInput.value = u.fullName || "Trần Văn An";
+        if (phoneInput && !phoneInput.value) phoneInput.value = u.phone || "0912345678";
+        if (emailInput && !emailInput.value) emailInput.value = u.email || "khachhang@chillflix.vn";
+    }
 
     renderFoodList();
     updateTotal();
@@ -126,7 +122,7 @@ function updatePaymentQrDisplay() {
     }
 }
 
-// 2. VOUCHER (ĐÃ SỬA: GỌI API KIỂM TRA MÃ THẬT TỪ DATABASE)
+// 2. VOUCHER (ĐÃ THAY ALERT SANG SHOWTOAST)
 function initVoucherEvents() {
     const voucherInput = document.getElementById("voucherCode");
     const applyBtn = document.getElementById("applyVoucher");
@@ -137,13 +133,12 @@ function initVoucherEvents() {
 
     applyBtn?.addEventListener("click", async () => {
         const code = (voucherInput.value || "").trim().toUpperCase();
-        if (!code) return alert("Vui lòng nhập mã voucher!");
+        if (!code) return showToast("Vui lòng nhập mã voucher!", "warning");
 
         applyBtn.disabled = true;
         applyBtn.textContent = "Kiểm tra...";
 
         try {
-            // 🌟 GỌI API BACKEND KIỂM TRA MÃ THẬT TRONG MONGODB
             const res = await API.validatePromoOnline({
                 code: code,
                 roomTotal: roomTotal,
@@ -170,10 +165,10 @@ function initVoucherEvents() {
 
                 voucherInput.disabled = true;
                 updatePaymentQrDisplay();
+                showToast(`Áp dụng mã [${appliedVoucher}] giảm ${formatMoney(voucherDiscount)}!`, "success");
             }
         } catch (err) {
-            // Nếu Admin tắt mã -> Server trả lỗi -> Hiện thông báo ngay lập tức
-            alert("⚠️ " + (err.message || "Mã giảm giá không hợp lệ, đã hết hạn hoặc đang tạm dừng!"));
+            showToast(err.message || "Mã giảm giá không hợp lệ hoặc đã hết hạn!", "error");
             applyBtn.disabled = false;
             applyBtn.textContent = "Áp dụng";
         }
@@ -189,6 +184,7 @@ function initVoucherEvents() {
         if (discountRow) discountRow.style.display = "none";
         updateTotal();
         updatePaymentQrDisplay();
+        showToast("Đã hủy bỏ mã voucher.", "info");
     });
 }
 
@@ -202,14 +198,14 @@ function startHoldCountdown() {
         timerDisplay.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
         if (timeLeft <= 0) {
             clearInterval(timer);
-            alert("⏰ Hết thời gian giữ chỗ!");
-            window.location.href = "booking.html";
+            showToast("⏰ Hết thời gian giữ chỗ! Phòng đã được giải phóng.", "error");
+            setTimeout(() => window.location.href = "booking.html", 1500);
         }
         timeLeft--;
     }, 1000);
 }
 
-// 3. XÁC NHẬN THANH TOÁN (ĐÃ SỬA: TỰ ĐỘNG XÓA VOUCHER KHỎI VÍ KHI ĐẶT THÀNH CÔNG)
+// 3. XÁC NHẬN THANH TOÁN (DÙNG STORAGE & SHOWTOAST)
 function initPaymentSubmit() {
     const form = document.getElementById("paymentForm");
     const submitBtn = document.getElementById("confirmPayment");
@@ -223,7 +219,7 @@ function initPaymentSubmit() {
         const roomNote = document.getElementById("customerRoomNote")?.value.trim() || "";
 
         if (!name || !phone || !email) {
-            alert("Vui lòng điền đầy đủ Họ tên, Số điện thoại và Email nhận vé!");
+            showToast("Vui lòng điền đầy đủ Họ tên, Số điện thoại và Email!", "warning");
             return;
         }
 
@@ -231,11 +227,7 @@ function initPaymentSubmit() {
         submitBtn.textContent = "⏳ Đang tạo vé trên hệ thống...";
 
         try {
-            let loggedUser = null;
-            try {
-                loggedUser = JSON.parse(localStorage.getItem("chillflix_user"));
-            } catch(e) {}
-
+            const loggedUser = storage.getUser();
             const finalAmount = updateTotal();
             const bookingPayload = {
                 userId: loggedUser?.id || loggedUser?._id || null,
@@ -256,35 +248,34 @@ function initPaymentSubmit() {
                 finalTotal: finalAmount
             };
 
-            // Gửi đơn lên Server
             const res = await API.createBooking(bookingPayload);
             const saved = res.data;
 
-            // 🌟 TỰ ĐỘNG XÓA MÃ VOUCHER ĐÃ DÙNG KHỎI TÀI KHOẢN (ĐÃ DÙNG XONG LÀ MẤT)
+            // Xóa voucher đã dùng khỏi tài khoản qua storage
             if (appliedVoucher && loggedUser) {
                 loggedUser.claimedVouchers = (loggedUser.claimedVouchers || []).filter(c => c !== appliedVoucher);
                 if (!loggedUser.usedVouchers.includes(appliedVoucher)) {
                     loggedUser.usedVouchers.push(appliedVoucher);
                 }
-                localStorage.setItem("chillflix_user", JSON.stringify(loggedUser));
+                storage.setUser(loggedUser);
             }
 
             sessionStorage.setItem("chillflixBooking", JSON.stringify(saved));
-            window.location.href = `booking-success.html?code=${saved.bookingCode}`;
+            showToast("🎉 Đặt phòng thành công! Đang chuyển đến vé điện tử...", "success");
+            setTimeout(() => {
+                window.location.href = `booking-success.html?code=${saved.bookingCode}`;
+            }, 800);
 
         } catch (err) {
-            alert("⚠️ " + (err.message || "Lỗi tạo đơn đặt phòng"));
+            showToast(err.message || "Lỗi tạo đơn đặt phòng!", "error");
             submitBtn.disabled = false;
             submitBtn.textContent = "Xác Nhận & Nhận Vé ➔";
         }
     });
 
-    form?.addEventListener("submit", (e) => {
-        e.preventDefault();
-    });
+    form?.addEventListener("submit", (e) => e.preventDefault());
 }
 
-// Khởi chạy khi tải trang
 document.addEventListener("DOMContentLoaded", () => {
     renderBooking();
     startHoldCountdown();

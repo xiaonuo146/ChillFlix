@@ -1,6 +1,7 @@
 /* ==========================================================================
    CHILLFLIX - BƯỚC 2: ĐỒ ĂN & THỨC UỐNG 
    ========================================================================== */
+import { formatMoney } from '../utils/formatters.js';
 import { API } from '../apiClient.js';
 
 // 🌟 KHAI BÁO BIẾN LET (ĐỂ GÁN ĐƯỢC DỮ LIỆU TỪ DATABASE)
@@ -104,10 +105,7 @@ if (fnbServiceNote && bookingData?.fnbNote) {
     fnbServiceNote.value = bookingData.fnbNote;
 }
 
-// 5. HÀM TIỆN ÍCH ĐỊNH DẠNG
-function formatMoney(amount) {
-    return new Intl.NumberFormat("vi-VN").format(Number(amount) || 0) + "đ";
-}
+
 
 function getRoomPrice() {
     if (!bookingData) return 0;

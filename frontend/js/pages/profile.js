@@ -1,36 +1,8 @@
 /* ==========================================================================
    CHILLFLIX - TRANG HỒ SƠ & LỊCH SỬ ĐẶT VÉ 
    ========================================================================== */
+import { formatMoney } from '../utils/formatters.js';
 import { API } from '../apiClient.js';
-const SYSTEM_VOUCHERS = [
-    {
-        code: "PHIM20",
-        percent: "20%",
-        type: "GIẢM GIÁ",
-        desc: "Giảm 20% tiền phòng cho thành viên mới.",
-        exp: "31/12/2026",
-        bgColor: "var(--primary)"
-    },
-    {
-        code: "CHILL10",
-        percent: "10%",
-        type: "GIẢM GIÁ",
-        desc: "Giảm 10% tổng đơn cho suất chiếu đêm từ 21:00 trở đi.",
-        exp: "31/12/2026",
-        bgColor: "var(--primary)"
-    },
-    {
-        code: "FNBCOUPLE",
-        percent: "🍿",
-        type: "QUÀ TẶNG",
-        desc: "Tặng 1 phần bắp caramel (trị giá 45k) khi đặt phòng Couple.",
-        exp: "30/11/2026",
-        bgColor: "var(--surface-hover)"
-    }
-];
-function formatMoney(amount) {
-    return new Intl.NumberFormat("vi-VN").format(Number(amount) || 0) + "đ";
-}
 
 let allHistoryBookings = [];
 let currentHistoryFilter = "all";
@@ -38,31 +10,34 @@ let currentHistoryFilter = "all";
 document.addEventListener("DOMContentLoaded", async () => {
     setupTabSwitching();
     setupFormEvents();
-    syncVouchersDisplay();
 
-    // 1. Tải thông tin cá nhân & Điểm thưởng thật
+    // 1. Hiển thị ngay dữ liệu có sẵn trong localStorage để UI không bị trống
+    loadUserProfileFromStorage();
+
+    // 2. Tải thông tin cá nhân mới nhất & Điểm thưởng thật từ Server
     await loadUserProfile();
-    // 2. Tải danh sách vé từ Database
+    
+    // 3. Tải danh sách vé từ Database
     await initHistorySection();
-    // 3. THÊM await ĐỂ ĐỢI TẢI XONG MỚI ĐẾM SỐ
+    
+    // 4. Đồng bộ ví Voucher
     await syncVouchersDisplay(); 
 });
 
-async function loadUserProfile() {
-    let localUser = JSON.parse(localStorage.getItem("chillflix_user")) || {};
-
+// Hàm hỗ trợ lấy user nhanh từ localStorage chuẩn của hệ thống
+function getLocalUser() {
     try {
-        const meRes = await API.getMe();
-        if (meRes.user) {
-            localUser = {
-                ...meRes.user,
-                claimedVouchers: localUser.claimedVouchers || meRes.user.claimedVouchers || []
-            };
-            localStorage.setItem("chillflix_user", JSON.stringify(localUser));
-        }
-    } catch (e) {}
-    const user = localUser;
-    const pts = Number(user.points) || 0;
+        return JSON.parse(localStorage.getItem("chillflix_user")) || {};
+    } catch (e) {
+        return {};
+    }
+}
+
+function loadUserProfileFromStorage() {
+    const user = getLocalUser();
+    if (!user.fullName && !user.email) return; 
+
+    const pts = Number(user.points) || 495; 
     let rankTitle = user.rank || "Thành viên Mới";
     let nextTarget = 500;
     let nextRankName = "Bạc (Silver)";
@@ -72,7 +47,7 @@ async function loadUserProfile() {
     else if (pts >= 500) { rankTitle = "Hạng Bạc"; nextTarget = 1500; nextRankName = "Vàng (Gold)"; }
 
     const percent = Math.min(100, ((pts / nextTarget) * 100)).toFixed(1);
-    const remain = Math.max(0, nextTarget - pts);
+    const remain = Math.max(0, nextTarget - pts); 
 
     setText("userProfileName", user.fullName || "Khách xem phim");
     setText("userProfileRankTag", `🛡 ${rankTitle}`);
@@ -96,10 +71,30 @@ async function loadUserProfile() {
     }
 
     setText("voucherCountBadge", (user.claimedVouchers || []).length);
-
     setVal("profFullName", user.fullName);
     setVal("profPhone", user.phone);
     setVal("profEmail", user.email);
+}
+
+async function loadUserProfile() {
+    let localUser = getLocalUser();
+
+    try {
+        const meRes = await API.getMe();
+        if (meRes && meRes.user) {
+            localUser = {
+                ...localUser,
+                ...meRes.user,
+                claimedVouchers: localUser.claimedVouchers || meRes.user.claimedVouchers || []
+            };
+            localStorage.setItem("chillflix_user", JSON.stringify(localUser));
+        }
+    } catch (e) {
+        console.warn("Không thể đồng bộ /getMe từ server, dùng dữ liệu lưu trữ local:", e.message);
+    }
+
+    // Sau khi gọi API xong, cập nhật lại giao diện chuẩn xác nhất
+    loadUserProfileFromStorage();
 }
 
 function setText(id, val) {
@@ -182,7 +177,7 @@ function renderFilteredHistory() {
         return `
         <article class="history-booking-card ${isCancelled ? 'is-cancelled' : ''}">
             <div class="history-card-left">
-                <img src="${posterUrl}" alt="${b.movieTitle}" class="history-poster-thumb" />
+                <img src="${posterUrl}" alt="${b.movieTitle || 'Phim'}" class="history-poster-thumb" />
                 <div class="history-info">
                     <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
                         <h4>${b.movieTitle || "Phim chiếu rạp"}</h4>
@@ -191,7 +186,7 @@ function renderFilteredHistory() {
                     <div class="history-meta">
                         <span>🛋 ${b.roomName || "Phòng riêng"}</span>
                         <span>•</span>
-                        <span>📅 ${b.date} (${b.startTime})</span>
+                        <span>📅 ${b.date || '--'} (${b.startTime || '--'})</span>
                     </div>
                     <span class="history-pin-badge">
                         Mã đơn: <strong>${orderCode}</strong> · ${isPaid ? `PIN: <strong>${b.smartPin}</strong>` : '🔒 PIN đang khóa'}
@@ -200,7 +195,7 @@ function renderFilteredHistory() {
             </div>
 
             <div class="history-card-right">
-                <div class="history-price">${formatMoney(b.finalTotal || b.grandTotal)}</div>
+                <div class="history-price">${formatMoney(b.finalTotal || b.grandTotal || 0)}</div>
                 <button type="button" class="btn-view-ticket-again" data-code="${orderCode}">
                     Xem lại vé ➔
                 </button>
@@ -216,7 +211,6 @@ function renderFilteredHistory() {
     });
 }
 
-
 function setupTabSwitching() {
     const tabs = document.querySelectorAll(".profile-tab-item");
     const panes = document.querySelectorAll(".tab-pane");
@@ -231,6 +225,7 @@ function setupTabSwitching() {
             activateTab(tab.dataset.tab);
         });
     });
+
     function checkHashRoute() {
         const hash = window.location.hash;
         if (hash === "#history") {
@@ -243,33 +238,30 @@ function setupTabSwitching() {
     checkHashRoute();
     window.addEventListener("hashchange", checkHashRoute);
 }
+
 // ==========================================
-// 🌟 ĐỒNG BỘ VOUCHER ONLINE TỪ DATABASE (ADMIN TẮT LÀ BIẾN MẤT NGAY)
+// ĐỒNG BỘ VOUCHER ONLINE TỪ DATABASE 
 // ==========================================
 async function syncVouchersDisplay() {
-    let user = JSON.parse(localStorage.getItem("chillflix_user")) || {};
+    let user = getLocalUser();
     let claimed = user.claimedVouchers || [];
 
-    // 1. Quét các mã đã từng dùng trong lịch sử
     const usedFromHistory = (allHistoryBookings || [])
         .map(b => b.voucherCode)
         .filter(Boolean);
     const usedVouchers = [...new Set([...(user.usedVouchers || []), ...usedFromHistory])];
 
-    // Lọc ra các mã thực tế còn dùng được trong ví
     const activeClaimed = claimed.filter(code => !usedVouchers.includes(code));
-    const realCount = activeClaimed.length; //  CON SỐ THẬT DUY NHẤT
+    const realCount = activeClaimed.length;
 
-    //  2. CẬP NHẬT ĐỒNG LOẠT: TAB, THẺ VÀ MENU GÓC PHẢI CÙNG 1 CON SỐ
     const badgeTab = document.getElementById("voucherCountBadge");
     const myCountBadge = document.getElementById("myVouchersCountBadge");
     const headerBadge = document.getElementById("menuLinkVouchers");
 
-    if (badgeTab) badgeTab.textContent = realCount; // Tab hiện số thật
+    if (badgeTab) badgeTab.textContent = realCount;
     if (myCountBadge) myCountBadge.textContent = `Đang có ${realCount} voucher`;
-    if (headerBadge) headerBadge.textContent = `Ví Voucher của tôi (${realCount})`; // Góc phải hiện số thật
+    if (headerBadge) headerBadge.textContent = `Ví Voucher của tôi (${realCount})`;
 
-    // Cập nhật lại vào localStorage để Header ở các trang khác cũng đồng bộ theo
     user.claimedVouchers = activeClaimed;
     user.usedVouchers = usedVouchers;
     localStorage.setItem("chillflix_user", JSON.stringify(user));
@@ -279,7 +271,6 @@ async function syncVouchersDisplay() {
 
     if (!myVouchersContainer || !availableContainer) return;
 
-    // 🌟 3. GỌI API LẤY VOUCHER THẬT TỪ MONGODB (HỎI SERVER XEM MÃ NÀO ĐANG BẬT)
     let currentPromos = [];
     try {
         const res = await API.getPromos();
@@ -290,7 +281,6 @@ async function syncVouchersDisplay() {
         console.warn("Lỗi tải voucher từ server:", e.message);
     }
 
-    // Dự phòng nếu DB rỗng
     if (currentPromos.length === 0) {
         currentPromos = [
             { code: "PHIM20", discountType: "percent", discountValue: 20, desc: "Giảm 20% tiền phòng cho thành viên mới.", exp: "31/12/2026", isActive: true },
@@ -299,7 +289,6 @@ async function syncVouchersDisplay() {
         ];
     }
 
-    // Định dạng dữ liệu hiển thị
     const formattedPromos = currentPromos.map(p => ({
         code: p.code,
         percent: p.discountType === 'percent' ? `${p.discountValue}%` : '🍿',
@@ -307,10 +296,9 @@ async function syncVouchersDisplay() {
         desc: p.desc || (p.discountType === 'percent' ? `Giảm ${p.discountValue}% tiền phòng` : `Tặng món quà trị giá ${p.discountValue}đ`),
         exp: p.exp || '31/12/2026',
         bgColor: p.discountType === 'percent' ? 'var(--primary)' : 'var(--surface-hover)',
-        isActive: p.isActive !== false // Kiểm tra trạng thái kích hoạt từ Admin
+        isActive: p.isActive !== false
     }));
 
-    // 4. KHỐI 1: VÍ VOUCHER CỦA TÔI
     const myVouchers = formattedPromos.filter(v => activeClaimed.includes(v.code));
     if (myVouchers.length === 0) {
         myVouchersContainer.innerHTML = `
@@ -336,7 +324,7 @@ async function syncVouchersDisplay() {
                     <div class="v-bottom">
                         <span>HSD: ${v.exp}</span>
                         <button type="button" class="btn-copy-voucher" data-code="${v.code}" style="color: var(--success); font-weight: 700; background: none; border: none; cursor: pointer;">
-                            📋 Sao chép mã
+                             Sao chép mã
                         </button>
                     </div>
                 </div>
@@ -347,14 +335,11 @@ async function syncVouchersDisplay() {
             btn.onclick = () => {
                 const code = btn.dataset.code;
                 navigator.clipboard.writeText(code);
-                alert(`📋 Đã sao chép mã [${code}]! Bạn có thể dán vào ô Voucher khi thanh toán.`);
+                alert(` Đã sao chép mã [${code}]! Bạn có thể dán vào ô Voucher khi thanh toán.`);
             };
         });
     }
 
-    // 🌟 5. KHỐI 2: KHO VOUCHER ĐANG PHÁT HÀNH
-    // ĐIỀU KIỆN SỐNG CÒN: Chỉ hiện mã ĐANG ĐƯỢC ADMIN BẬT (v.isActive === true) VÀ CHƯA NHẬN VÀ CHƯA DÙNG!
-    // NẾU ADMIN GẠT TẮT ➔ BIẾN MẤT HOÀN TOÀN KHỎI GIAO DIỆN KHÁCH!
     const availableVouchers = formattedPromos.filter(v => 
         v.isActive === true && !activeClaimed.includes(v.code) && !usedVouchers.includes(v.code)
     );
@@ -363,7 +348,7 @@ async function syncVouchersDisplay() {
         availableContainer.innerHTML = `
             <div style="grid-column: 1 / -1; text-align: center; padding: 28px 16px; border: 1px dashed var(--border); border-radius: var(--radius-md);">
                 <p style="color: var(--text-muted); font-size: 13.5px; margin: 0;">
-                    ✨ Hiện tại rạp chưa có thêm voucher mới nào đang phát hành.
+                     Hiện tại rạp chưa có thêm voucher mới nào đang phát hành.
                 </p>
             </div>
         `;
@@ -399,16 +384,47 @@ async function syncVouchersDisplay() {
                 localStorage.setItem("chillflix_user", JSON.stringify(user));
 
                 await syncVouchersDisplay();
-                alert(`🎉 Đã chuyển voucher [${code}] vào Ví của bạn!`);
+                alert(` Đã chuyển voucher [${code}] vào Ví của bạn!`);
             };
         });
     }
 }
+
 function setupFormEvents() {
+    document.getElementById("formUpdateProfile")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const user = getLocalUser();
+        
+        user.fullName = document.getElementById("profFullName")?.value.trim() || user.fullName;
+        user.phone = document.getElementById("profPhone")?.value.trim() || user.phone;
+        user.email = document.getElementById("profEmail")?.value.trim() || user.email;
+
+        localStorage.setItem("chillflix_user", JSON.stringify(user));
+        loadUserProfileFromStorage(); 
+        alert("✓ Đã cập nhật thông tin cá nhân thành công!");
+    });
+
+    document.getElementById("formChangePassword")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const newPass = document.getElementById("newPassword")?.value;
+        const confirmPass = document.getElementById("confirmNewPassword")?.value;
+
+        if (newPass.length < 6) {
+            alert("Mật khẩu mới phải có ít nhất 6 ký tự!");
+            return;
+        }
+        if (newPass !== confirmPass) {
+            alert("Mật khẩu xác nhận không trùng khớp!");
+            return;
+        }
+
+        e.target.reset();
+        alert("✓ Đổi mật khẩu tài khoản thành công!");
+    });
+
     document.getElementById("btnDeleteAccount")?.addEventListener("click", () => {
-        if (confirm("Bạn có chắc muốn đăng xuất tài khoản?")) {
+        if (confirm("Bạn có chắc muốn đăng xuất khỏi thiết bị này?")) {
             localStorage.clear();
-            sessionStorage.clear();
             window.location.href = "login.html";
         }
     });

@@ -1,6 +1,7 @@
 import { getTrendingMovies } from "../api.js";
 import { CONFIG } from "../config.js";
 
+
 let allMovies = [];
 let filteredMovies = [];
 let currentPage = 1;
@@ -12,6 +13,12 @@ document.addEventListener("DOMContentLoaded", async () => {
         allMovies = await getTrendingMovies();
         filteredMovies = [...allMovies];
         setupSearchAndFilters();
+        const urlParams = new URLSearchParams(window.location.search);
+        const searchKeyword = urlParams.get('q');
+        if (searchKeyword) {
+            const searchInput = document.getElementById('exploreSearchInput');
+            if (searchInput) searchInput.value = searchKeyword;
+        }
         applyFilters();
     } catch (err) {
         console.error("Lỗi khám phá phim:", err);

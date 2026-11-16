@@ -45,7 +45,6 @@ exports.createBooking = async (req, res, next) => {
         for (const r of candidateRooms) {
             const overlap = await Booking.findOne({
                 roomId: r.roomId,
-                date,
                 status: { $in: ['pending', 'confirmed', 'checked_in'] },
                 startAt: { $lt: blockedUntil },
                 blockedUntil: { $gt: startAt }

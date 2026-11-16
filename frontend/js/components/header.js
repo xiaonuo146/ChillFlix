@@ -1,8 +1,8 @@
 /* ==========================================================================
-   CHILLFLIX - HEADER CONTROLLER CHỐNG XUNG ĐỘT 100% (DÙNG CHO MỌI TRANG)
+   CHILLFLIX - HEADER CONTROLLER CHỐNG XUNG ĐỘT 100% 
    Tự động dọn sạch code cũ, đồng bộ Dark/Light, Avatar Dropdown và Phân quyền
    ========================================================================== */
-
+import { storage } from '../utils/storage.js';
 // Chạy an toàn bất kể trang web load nhanh hay chậm
 if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", runHeaderInit);
@@ -62,12 +62,7 @@ function setupMasterUser() {
     const voucherMenu = userDropdown.querySelector("#menuLinkVouchers") || userDropdown.querySelector('a[href*="vouchers"]');
     const logoutBtn = userDropdown.querySelector("#btnLogout") || userDropdown.querySelector(".dropdown__item--danger");
 
-    // ĐỌC NGƯỜI ĐANG ĐĂNG NHẬP
-    let user = null;
-    try {
-        const raw = localStorage.getItem("chillflix_user");
-        if (raw) user = JSON.parse(raw);
-    } catch (e) {}
+   const user = storage.getUser();
 
     if (user) {
         // === ĐÃ ĐĂNG NHẬP ===
@@ -103,8 +98,7 @@ function setupMasterUser() {
             logoutBtn.addEventListener("click", (e) => {
                 e.preventDefault();
                 if (confirm("Bạn có chắc chắn muốn đăng xuất tài khoản?")) {
-                    localStorage.removeItem("chillflix_user");
-                    localStorage.removeItem("chillflix_token");
+                    storage.clearAll();
                     window.location.href = "login.html";
                 }
             });

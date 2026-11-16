@@ -1,4 +1,6 @@
 import { API } from '../apiClient.js';
+import { storage } from '../utils/storage.js';
+import { showToast } from '../utils/toast.js';
 
 let currentTab = "login";
 
@@ -97,15 +99,15 @@ function setupFormSubmit() {
             }
 
             // Lưu JWT token thật và thông tin User
-            localStorage.setItem("chillflix_token", res.token);
-            localStorage.setItem("chillflix_user", JSON.stringify(res.user));
+                storage.setToken(res.token);
+                storage.setUser(res.user);
 
             if (res.user.role === "admin") {
-                alert(`👑 Đăng nhập thành công với quyền QUẢN TRỊ VIÊN!\nXin chào ${res.user.fullName}.`);
-                window.location.href = "admin/dashboard.html";
+                showToast(`👑 Xin chào Quản trị viên ${res.user.fullName}!`, "success");
+                setTimeout(() => window.location.href = "admin/dashboard.html", 800);
             } else {
-                alert(`🎉 Đăng nhập thành công! Chào mừng ${res.user.fullName}.`);
-                window.location.href = "profile.html";
+               showToast(`🎉 Đăng nhập thành công! Chào bạn ${res.user.fullName}`, "success");
+                setTimeout(() => window.location.href = "profile.html", 800);
             }
 
         } catch (err) {
@@ -114,7 +116,7 @@ function setupFormSubmit() {
                 alertBox.className = "auth-alert-box error";
                 alertBox.style.display = "block";
             } else {
-                alert(err.message || "Đăng nhập thất bại!");
+                showToast(err.message || "Tài khoản hoặc mật khẩu không chính xác!", "error");
             }
         }
     });

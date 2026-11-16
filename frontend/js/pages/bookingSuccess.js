@@ -1,14 +1,12 @@
 /* ==========================================================================
-   CHILLFLIX - BƯỚC 4: VÉ ĐIỆN TỬ & MÃ PIN 
+   CHILLFLIX - BƯỚC 4: VÉ ĐIỆN TỬ & MÃ PIN (FULL CODE ĐÃ LỌC SẠCH)
    ========================================================================== */
-
 import { API } from '../apiClient.js';
+import { storage } from '../utils/storage.js';
+import { formatMoney } from '../utils/formatters.js';
+import { showToast } from '../utils/toast.js';
 
 let bookingData = null;
-
-function formatMoney(amount) {
-    return new Intl.NumberFormat("vi-VN").format(Math.max(0, Math.round(Number(amount) || 0))) + "đ";
-}
 
 function setText(id, val) {
     const el = document.getElementById(id);
@@ -93,7 +91,8 @@ function renderDigitalTicket() {
 
     // 2. THÔNG TIN CƠ BẢN CỦA VÉ
     setText("ticketCodeDisplay", orderCode);
-    setText("ticketRoomName", (bookingData.roomName || "PHÒNG CHIẾU RIÊNG").toUpperCase());
+    const exactRoom = bookingData.roomName ? bookingData.roomName.toUpperCase() : "PHÒNG CHIẾU RIÊNG";
+    setText("ticketRoomName", exactRoom);
 
     const rName = (bookingData.roomName || "").toUpperCase();
     if (rName.includes("COUPLE")) setText("ticketCapacityText", "👥 1 - 2 Người lớn");
@@ -116,22 +115,18 @@ function renderDigitalTicket() {
 
     setText("ticketCustomerName", bookingData.customer?.name || "Khách xem phim");
 
-    // Poster
     const posterEl = document.getElementById("ticketMoviePoster");
     if (posterEl && bookingData.posterPath) {
         posterEl.src = `https://image.tmdb.org/t/p/w500${bookingData.posterPath}`;
     }
 
-    // Trạng thái thanh toán & Mã PIN
     const statusTag = document.getElementById("ticketStatusTag");
     const pinEl = document.getElementById("ticketSmartPin");
-
     const qrContainer = document.getElementById("ticketQrCanvas");
     const qrSubtext = document.querySelector(".qr-subtext");
 
     if (!isCancelled) {
         if (isPaid) {
-            // 1. KHI ĐÃ THANH TOÁN: Mở khóa toàn bộ
             if (statusTag) {
                 statusTag.textContent = "• ĐÃ XÁC NHẬN (ĐÃ THANH TOÁN)";
                 statusTag.style.color = "var(--success)";
@@ -141,14 +136,9 @@ function renderDigitalTicket() {
                 pinEl.style.color = "var(--primary)";
                 pinEl.style.fontSize = "26px";
             }
-            if (qrSubtext) {
-                qrSubtext.textContent = "Đưa mã này cho nhân viên khi đến quán để nhận phòng";
-            }
-            // Vẽ mã QR thật
+            if (qrSubtext) qrSubtext.textContent = "Đưa mã này cho nhân viên khi đến quán để nhận phòng";
             generateCheckinQr(orderCode);
-
         } else {
-            // 2. KHI CHƯA DUYỆT TIỀN: Khóa cả PIN lẫn QR
             if (statusTag) {
                 statusTag.textContent = "• CHỜ XÁC NHẬN CHUYỂN KHOẢN";
                 statusTag.style.color = "var(--warning)";
@@ -158,7 +148,6 @@ function renderDigitalTicket() {
                 pinEl.style.color = "var(--warning)";
                 pinEl.style.fontSize = "13px";
             }
-            // Khóa khung QR, hiển thị ổ khóa mờ
             if (qrContainer) {
                 qrContainer.innerHTML = `
                     <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; height: 100%; background: #f0f0f0; border-radius: 6px; color: #888;">
@@ -168,12 +157,11 @@ function renderDigitalTicket() {
                 `;
             }
             if (qrSubtext) {
-                qrSubtext.innerHTML = `<span style="color: var(--warning);">⚠️ Mã QR check-in sẽ tự động hiển thị sau khi hệ thống nhận được tiền.</span>`;
+                qrSubtext.innerHTML = `<span style="color: var(--warning);">⚠️ Mã QR check-in sẽ tự động hiển thị sau khi nhận được tiền.</span>`;
             }
         }
     }
 
-    // Đồ ăn F&B & Tổng tiền
     renderTicketFoods();
     setText("ticketDurationLabel", `${dur.toFixed(1)} giờ`);
     setText("ticketRoomPrice", formatMoney(bookingData.roomTotal));
@@ -211,7 +199,7 @@ function renderTicketFoods() {
     });
 }
 
-// NÚT TEST DEMO: GIẢ LẬP ĐÃ CHUYỂN KHOẢN THÀNH CÔNG (MỞ KHÓA MÃ PIN TỨC THÌ)
+// NÚT TEST DEMO: GIẢ LẬP ĐÃ CHUYỂN KHOẢN (DÙNG STORAGE & SHOWTOAST)
 function setupDemoBankWebhookButton() {
     let btnTest = document.getElementById("btnSimulatePaid");
     if (!btnTest) {
@@ -234,24 +222,21 @@ function setupDemoBankWebhookButton() {
         try {
             await API.confirmPayment(code);
             
-            // CỘNG NGAY ĐIỂM VÀO TÀI KHOẢN TRÊN MÁY KHÁCH
-            try {
-                const rawUser = localStorage.getItem("chillflix_user");
-                if (rawUser) {
-                    const u = JSON.parse(rawUser);
-                    const ptsEarned = bookingData.earnedPoints || Math.floor((bookingData.finalTotal || 0) / 10000);
-                    u.points = (Number(u.points) || 0) + ptsEarned;
-                    localStorage.setItem("chillflix_user", JSON.stringify(u));
-                }
-            } catch(e) {}
+            // Cộng điểm vào storage sạch sẽ
+            const u = storage.getUser();
+            if (u) {
+                const ptsEarned = bookingData.earnedPoints || Math.floor((bookingData.finalTotal || 0) / 10000);
+                u.points = (Number(u.points) || 0) + ptsEarned;
+                storage.setUser(u);
+            }
 
-            alert(`🎉 Ngân hàng VietQR xác nhận: Đã nhận đủ ${formatMoney(bookingData.finalTotal)}!\n🔓 Mã PIN mở phòng chiếu: ${bookingData.smartPin || '4985'}\n🎁 Bạn đã được cộng +${bookingData.earnedPoints || 36} điểm CinePoint!`);
+            showToast(`🎉 VietQR xác nhận: Đã nhận đủ ${formatMoney(bookingData.finalTotal)}! Mở khóa PIN: ${bookingData.smartPin || '8892'}`, "success", 4000);
             
             bookingData.paymentStatus = "paid";
             bookingData.status = "confirmed";
             renderDigitalTicket();
         } catch (e) {
-            alert("Lỗi duyệt tiền: " + e.message);
+            showToast("Lỗi duyệt tiền: " + e.message, "error");
         }
     });
 }
@@ -260,7 +245,7 @@ function setupDemoBankWebhookButton() {
 document.getElementById("btnPrintTicket")?.addEventListener("click", () => window.print());
 document.getElementById("btnCopyCode")?.addEventListener("click", () => {
     const code = document.getElementById("ticketCodeDisplay")?.textContent || "";
-    navigator.clipboard.writeText(code).then(() => alert("Đã sao chép mã đơn: " + code));
+    navigator.clipboard.writeText(code).then(() => showToast("📋 Đã sao chép mã đơn: " + code, "info"));
 });
 
 // HỦY VÉ GỌI API THẬT
@@ -271,11 +256,11 @@ document.getElementById("btnCancelBooking")?.addEventListener("click", async () 
     if (confirm(`❓ Xác nhận hủy đơn #${code} và nhận hoàn tiền 100%?`)) {
         try {
             await API.cancelBooking(code);
-            alert("✓ Hủy đơn đặt phòng thành công trên hệ thống!");
+            showToast("✓ Đã hủy đơn và hoàn tiền 100% thành công!", "success");
             bookingData.status = "cancelled";
             renderDigitalTicket();
         } catch (err) {
-            alert("⚠️ " + (err.message || "Lỗi khi hủy vé"));
+            showToast(err.message || "Lỗi khi hủy vé!", "error");
         }
     }
 });

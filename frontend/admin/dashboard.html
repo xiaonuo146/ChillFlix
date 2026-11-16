@@ -246,7 +246,7 @@
         <aside id="adminOrderDrawer" class="admin-order-drawer">
             <div class="drawer-top-header">
                 <div>
-                    <span class="drawer-pre-title">CHI TIẾT ĐƠN ĐẶT PHÒNG</span>
+                    <span class="drawer-pre-title">CHI TIẾT TIẾN TRÌNH ĐƠN HÀNG</span>
                     <h3 id="drawerOrderCode">#CP-DEMO</h3>
                 </div>
                 <button type="button" id="btnCloseDrawer" class="btn-close-drawer">✕</button>
@@ -254,10 +254,47 @@
 
             <div class="drawer-status-bar">
                 <span id="drawerStatusBadge" class="badge badge--success">ĐÃ XÁC NHẬN</span>
-                <span id="drawerTimeHint" class="drawer-time-hint">Suất chiếu hợp lệ</span>
+                <div style="font-size: 13px;">
+                    Mã PIN phòng: <strong id="drawerDoorPin" style="color: var(--primary); font-size: 16px; letter-spacing: 2px;">--</strong>
+                </div>
             </div>
 
             <div class="drawer-content-scroll">
+                <!-- 🌟 4 BƯỚC TIẾN TRÌNH ĐỒNG BỘ CHUẨN 100% -->
+                <div class="timeline-steps-box">
+                    <span class="block-title">TIẾN TRÌNH XỬ LÝ ĐƠN</span>
+                    <div class="order-step-flow">
+                        <div class="flow-step done">
+                            <span class="flow-dot">✓</span>
+                            <div class="flow-info">
+                                <strong>Khách tạo đơn giữ phòng</strong>
+                                <small>Đã ghi nhận</small>
+                            </div>
+                        </div>
+                        <div class="flow-step done">
+                            <span class="flow-dot">✓</span>
+                            <div class="flow-info">
+                                <strong>Thanh toán VietQR thành công</strong>
+                                <small>Đã nhận đủ 100%</small>
+                            </div>
+                        </div>
+                        <div class="flow-step done">
+                            <span class="flow-dot">✓</span>
+                            <div class="flow-info">
+                                <strong>Cấp mã PIN &amp; Gửi vé tự động</strong>
+                                <small>Mã mở cửa phòng hợp lệ</small>
+                            </div>
+                        </div>
+                        <div class="flow-step" id="drwFlowCheckinStep">
+                            <span class="flow-dot" id="drwFlowCheckinDot">4</span>
+                            <div class="flow-info">
+                                <strong id="drwFlowCheckinTitle">Khách check-in nhận phòng</strong>
+                                <small id="drwFlowCheckinStatus">Đang chờ khách tới</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="drawer-info-block">
                     <span class="block-title">THÔNG TIN KHÁCH HÀNG</span>
                     <div class="customer-row">
@@ -271,22 +308,9 @@
 
                 <div class="drawer-info-block">
                     <span class="block-title">SUẤT CHIẾU &amp; PHÒNG</span>
-                    <div class="drawer-line-item">
-                        <span>Phòng:</span>
-                        <strong id="drawerRoomName">--</strong>
-                    </div>
-                    <div class="drawer-line-item">
-                        <span>Khung giờ:</span>
-                        <strong id="drawerShowtime">--</strong>
-                    </div>
-                    <div class="drawer-line-item">
-                        <span>Phim:</span>
-                        <strong id="drawerMovieName">--</strong>
-                    </div>
-                    <div class="drawer-line-item">
-                        <span>Mã PIN cửa phòng:</span>
-                        <strong id="drawerDoorPin" style="color: var(--primary); font-size: 16px; letter-spacing: 2px;">--</strong>
-                    </div>
+                    <div class="drawer-line-item"><span>Phim:</span><strong id="drawerMovieName">--</strong></div>
+                    <div class="drawer-line-item"><span>Phòng:</span><strong id="drawerRoomName" style="color: var(--primary);">--</strong></div>
+                    <div class="drawer-line-item"><span>Ngày &amp; Giờ:</span><strong id="drawerShowtime">--</strong></div>
                 </div>
 
                 <div class="drawer-info-block">
@@ -296,23 +320,9 @@
 
                 <div class="drawer-info-block">
                     <span class="block-title">THANH TOÁN</span>
-                    <div class="drawer-line-item">
-                        <span>Tiền phòng:</span>
-                        <span id="drawerRoomPrice">0đ</span>
-                    </div>
-                    <div class="drawer-line-item">
-                        <span>Combo F&amp;B:</span>
-                        <span id="drawerFnbPrice">0đ</span>
-                    </div>
-                    <div class="drawer-line-item highlight-total">
-                        <span>Tổng cộng:</span>
-                        <strong id="drawerTotalPrice" style="color: var(--primary);">0đ</strong>
-                    </div>
-                </div>
-
-                <div class="drawer-info-block" id="drawerNoteBox" style="display: none;">
-                    <span class="block-title">GHI CHÚ CỦA KHÁCH:</span>
-                    <p class="drawer-note-text" id="drawerNoteText"></p>
+                    <div class="drawer-line-item"><span>Tiền phòng:</span><span id="drawerRoomPrice">0đ</span></div>
+                    <div class="drawer-line-item"><span>Combo F&amp;B:</span><span id="drawerFnbPrice">0đ</span></div>
+                    <div class="drawer-line-item highlight-total"><span>Tổng cộng:</span><strong id="drawerTotalPrice" style="color: var(--primary);">0đ</strong></div>
                 </div>
             </div>
 
@@ -322,8 +332,6 @@
                 </button>
             </div>
         </aside>
-
-    </div>
 
     <!-- SCRIPT CHÍNH CHO ADMIN DASHBOARD -->
     <script type="module" src="../js/pages/admin/dashboard.js"></script>

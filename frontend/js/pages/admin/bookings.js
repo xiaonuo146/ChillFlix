@@ -2,10 +2,7 @@
    CHILLFLIX ADMIN - BOOKINGS CONTROLLER (QUẢN LÝ ĐƠN HÀNG THỜI GIAN THỰC)
    ========================================================================== */
 import { API } from '../../apiClient.js';
-
-function formatMoney(amount) {
-    return new Intl.NumberFormat("vi-VN").format(Math.max(0, Math.round(Number(amount) || 0))) + "đ";
-}
+import { formatMoney } from '../../utils/formatters.js';
 
 let allOrders = [];
 let currentFilter = "all";
@@ -164,6 +161,7 @@ function renderTable() {
 }
 
 // 3. MỞ DRAWER TIẾN TRÌNH
+// 3. MỞ DRAWER TIẾN TRÌNH TRÊN TRANG BOOKINGS (CHUẨN 5 TRẠNG THÁI)
 function openOrderDrawer(booking) {
     currentSelectedOrder = booking;
     const orderCode = booking.bookingCode || booking.ticketCode || "CP-DEMO";
@@ -177,7 +175,7 @@ function openOrderDrawer(booking) {
     setText("drwCustomerName", booking.customer?.name || "Khách xem phim");
     setText("drwCustomerPhone", `${booking.customer?.phone || "--"} · Email: ${booking.customer?.email || "--"}`);
     setText("drwMovieTitle", booking.movieTitle);
-    setText("drwRoomName", booking.roomName);
+    setText("drwRoomName", booking.roomName || "Phòng riêng");
     setText("drwShowtime", `${booking.date} lúc ${booking.startTime}`);
     setText("drwDuration", `${booking.duration} giờ`);
 
@@ -185,34 +183,126 @@ function openOrderDrawer(booking) {
     setText("drwFnbPrice", formatMoney(booking.foodTotal));
     setText("drwTotalPrice", formatMoney(booking.finalTotal || booking.grandTotal));
 
+    // LẤY CÁC THÀNH PHẦN TIẾN TRÌNH BƯỚC 4
+    const checkinStep = document.getElementById("flowCheckinStep");
+    const checkinDot = document.getElementById("flowCheckinDot");
+    const checkinTitle = document.getElementById("flowCheckinTitle");
+    const checkinStatus = document.getElementById("flowCheckinStatus");
     const checkinBtn = document.getElementById("btnActionCheckinNow");
-    if (checkinBtn) {
-        if (booking.status === "cancelled") {
+    const statusPill = document.getElementById("drwStatusPill");
+
+    // TÍNH TOÁN THỜI GIAN THỰC TẾ CỦA SUẤT CHIẾU
+    const now = new Date();
+    const todayIso = now.toISOString().split('T')[0];
+    const [sH, sM] = (booking.startTime || "00:00").split(":").map(Number);
+    const duration = Number(booking.duration) || 2.0;
+
+    const startMins = sH * 60 + sM;
+    const endMins = startMins + Math.round(duration * 60);
+    const cleanUntilMins = endMins + 15;
+    const currentMins = now.getHours() * 60 + now.getMinutes();
+
+    const isPastDate = booking.date < todayIso;
+    const isToday = booking.date === todayIso;
+    const isPastTimeToday = isToday && currentMins >= cleanUntilMins;
+    const isCleaningNow = isToday && (currentMins >= endMins && currentMins < cleanUntilMins);
+    const isRunningNow = isToday && (currentMins >= startMins && currentMins < endMins);
+
+    // XỬ LÝ ĐỒNG BỘ BƯỚC 4 VÀ NÚT BẤM:
+    if (booking.status === "cancelled") {
+        // TRƯỜNG HỢP 1: ĐƠN ĐÃ HỦY
+        if (statusPill) { statusPill.textContent = "✕ ĐÃ HỦY VÉ"; statusPill.className = "badge badge--danger"; }
+        if (checkinStep) checkinStep.className = "flow-step";
+        if (checkinDot) checkinDot.textContent = "✕";
+        if (checkinTitle) checkinTitle.textContent = "Đơn đặt phòng đã bị hủy";
+        if (checkinStatus) checkinStatus.textContent = "Suất chiếu không còn hiệu lực";
+
+        if (checkinBtn) {
             checkinBtn.textContent = "✕ ĐƠN ĐÃ HỦY (KHÔNG THỂ CHECK-IN)";
             checkinBtn.disabled = true;
             checkinBtn.style.background = "rgba(229, 72, 77, 0.15)";
             checkinBtn.style.color = "var(--danger)";
-            checkinBtn.style.border = "1px solid var(--danger)";
             checkinBtn.style.cursor = "not-allowed";
-        } else if (booking.status === "checked_in") {
-            checkinBtn.textContent = "✓ Đã nhận phòng (Đang xem)";
+        }
+    } 
+    else if (isPastDate || isPastTimeToday || booking.status === "completed") {
+        // TRƯỜNG HỢP 2: SUẤT CHIẾU ĐÃ KẾT THÚC TRONG QUÁ KHỨ
+        if (statusPill) { statusPill.textContent = "✓ ĐÃ HOÀN THÀNH"; statusPill.className = "badge badge--info"; }
+        if (checkinStep) checkinStep.className = "flow-step done";
+        if (checkinDot) checkinDot.textContent = "✓";
+        if (checkinTitle) checkinTitle.textContent = "Suất chiếu đã hoàn thành";
+        if (checkinStatus) checkinStatus.textContent = "Khách đã trả phòng & dọn dẹp xong";
+
+        if (checkinBtn) {
+            checkinBtn.textContent = "✓ Suất chiếu đã kết thúc (Hoàn thành)";
             checkinBtn.disabled = true;
             checkinBtn.style.background = "var(--surface-2)";
             checkinBtn.style.color = "var(--text-muted)";
-            checkinBtn.style.border = "1px solid var(--border)";
             checkinBtn.style.cursor = "not-allowed";
-        } else if (!isPaid) {
-            checkinBtn.textContent = " Duyệt Tiền & Cho Vào Phòng";
+        }
+    } 
+    else if (isCleaningNow) {
+        // TRƯỜNG HỢP 3: VỪA CHIẾU XONG, ĐANG DỌN PHÒNG UV (15 PHÚT)
+        if (statusPill) { statusPill.textContent = "🧹 ĐANG DỌN PHÒNG"; statusPill.className = "badge badge--warning"; }
+        if (checkinStep) checkinStep.className = "flow-step done";
+        if (checkinDot) checkinDot.textContent = "✓";
+        if (checkinTitle) checkinTitle.textContent = "Đang dọn dẹp & khử trùng UV";
+        if (checkinStatus) checkinStatus.textContent = "Thời gian đệm 15 phút sau suất chiếu";
+
+        if (checkinBtn) {
+            checkinBtn.textContent = "🧹 Buồng phòng đang dọn dẹp khử khuẩn";
+            checkinBtn.disabled = true;
+            checkinBtn.style.background = "rgba(245, 181, 68, 0.15)";
+            checkinBtn.style.color = "var(--primary)";
+            checkinBtn.style.cursor = "not-allowed";
+        }
+    } 
+    else if (booking.status === "checked_in" || isRunningNow) {
+        // TRƯỜNG HỢP 4: KHÁCH ĐÃ VÀO PHÒNG VÀ ĐANG XEM
+        if (statusPill) { statusPill.textContent = "● ĐANG XEM PHIM"; statusPill.className = "badge badge--success"; }
+        if (checkinStep) checkinStep.className = "flow-step done";
+        if (checkinDot) checkinDot.textContent = "✓";
+        if (checkinTitle) checkinTitle.textContent = "Khách đã nhận phòng thành công";
+        if (checkinStatus) checkinStatus.textContent = "Đang thưởng thức phim trong phòng chiếu";
+
+        if (checkinBtn) {
+            checkinBtn.textContent = "✓ Khách đang ở trong phòng (Đang xem)";
+            checkinBtn.disabled = true;
+            checkinBtn.style.background = "rgba(63, 185, 80, 0.2)";
+            checkinBtn.style.color = "var(--success)";
+            checkinBtn.style.cursor = "not-allowed";
+        }
+    } 
+    else {
+        // TRƯỜNG HỢP 5: CHƯA ĐẾN GIỜ (CHỜ KHÁCH ĐẾN ĐỂ BẤM CHECK-IN)
+        if (statusPill) { statusPill.textContent = "● ĐÃ XÁC NHẬN"; statusPill.className = "badge badge--info"; }
+        if (checkinStep) checkinStep.className = "flow-step";
+        if (checkinDot) checkinDot.textContent = "4";
+        if (checkinTitle) checkinTitle.textContent = "Khách check-in nhận phòng";
+        if (checkinStatus) checkinStatus.textContent = "Đang chờ khách tới nhận phòng";
+
+        if (checkinBtn) {
+            checkinBtn.textContent = "✓ Xác Nhận Nhận Phòng (Check-in Ngay)";
             checkinBtn.disabled = false;
             checkinBtn.style.background = "var(--primary)";
             checkinBtn.style.color = "var(--on-primary)";
             checkinBtn.style.cursor = "pointer";
+        }
+    }
+
+    // Hiển thị danh sách đồ ăn F&B
+    const fnbContainer = document.getElementById("drwFnbList");
+    const foods = Array.isArray(booking.foods) ? booking.foods : [];
+    if (fnbContainer) {
+        if (foods.length > 0) {
+            fnbContainer.innerHTML = foods.map(f => `
+                <div style="display: flex; justify-content: space-between; font-size: 12.5px; color: var(--text-muted); margin-bottom: 4px;">
+                    <span>🍿 ${f.name} × ${f.quantity}</span>
+                    <strong style="color: var(--text);">${formatMoney(Number(f.price) * Number(f.quantity))}</strong>
+                </div>
+            `).join('');
         } else {
-            checkinBtn.textContent = "✓ Xác Nhận Cho Khách Vào Phòng";
-            checkinBtn.disabled = false;
-            checkinBtn.style.background = "var(--primary)";
-            checkinBtn.style.color = "var(--on-primary)";
-            checkinBtn.style.cursor = "pointer";
+            fnbContainer.innerHTML = `<span style="font-size: 12px; color: var(--text-muted);">Không đặt trước đồ ăn.</span>`;
         }
     }
 
