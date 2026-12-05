@@ -18,7 +18,7 @@ exports.login = async (req, res) => {
 
         const account = email.trim().toLowerCase();
 
-        // 1. CƠ CHẾ BẢO ĐẢM CHO 2 TÀI KHOẢN MẪU (KHÔNG BAO GIỜ BỊ LỖI)
+        // 1. CƠ CHẾ BẢO ĐẢM CHO 2 TÀI KHOẢN MẪU 
         if (account === 'admin@chillflix.vn' && password === 'admin') {
             let admin = await User.findOne({ email: 'admin@chillflix.vn' });
             if (!admin) {

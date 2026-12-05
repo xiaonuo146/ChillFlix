@@ -1,9 +1,8 @@
 /* ==========================================================================
-   CHILLFLIX - AUTH COMPONENT (ĐĂNG NHẬP / ĐĂNG KÝ CHUẨN MOCKUP 7)
-   Tự động chèn Modal vào mọi trang web
+   CHILLFLIX - AUTH COMPONENT (ĐĂNG NHẬP / ĐĂNG KÝ )
    ========================================================================== */
 
-// 1. TÀI KHOẢN MẪU DEMO (KHỚP MOCKUP 8)
+// 1. TÀI KHOẢN MẪU DEMO
 const DEMO_USER = {
     fullName: "Nguyễn Hoàng Nam",
     phone: "0988234567",
@@ -179,7 +178,7 @@ function bindAuthModalEvents() {
         closeAuthModal();
         updateHeaderUserUI();
 
-        alert(`🎉 Chào mừng ${loggedUser.fullName} đã đăng nhập thành công vào ChillFlix!`);
+        alert(` Chào mừng ${loggedUser.fullName} đã đăng nhập thành công vào ChillFlix!`);
     });
 
     // Nút Google
@@ -188,7 +187,7 @@ function bindAuthModalEvents() {
         localStorage.setItem("chillflix_token", "jwt_token_google_demo");
         closeAuthModal();
         updateHeaderUserUI();
-        alert(`🎉 Đăng nhập qua tài khoản Google thành công! Chào bạn ${DEMO_USER.fullName}.`);
+        alert(` Đăng nhập qua tài khoản Google thành công! Chào bạn ${DEMO_USER.fullName}.`);
     });
 }
 

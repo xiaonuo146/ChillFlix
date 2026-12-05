@@ -125,7 +125,7 @@ async function autoProvision() {
             console.log(' [AUTO-SEED] Đã nạp thành công trọn bộ 20 PHÒNG CHIẾU vào MongoDB!');
         }
 
-        // 🌟 NẠP ĐỦ TRỌN BỘ 16 MÓN F&B VÀO MONGODB (NẾU DB CHƯA ĐỦ 16 MÓN)
+        // NẠP ĐỦ TRỌN BỘ 16 MÓN F&B VÀO MONGODB 
         const menuCount = await MenuItem.countDocuments();
         if (menuCount < 16) {
             await MenuItem.deleteMany({});
@@ -152,7 +152,7 @@ async function autoProvision() {
                 { sku: 'SN-CHI-15', name: "Gà Popcorn Chiên Giòn", category: "food", tag: "", description: "Gà viên chiên nóng giòn rụm dùng kèm tương ớt mận", price: 59000, imageUrl: "https://images.unsplash.com/photo-1562967914-608f82629710?w=400", isAvailable: true },
                 { sku: 'SN-SAU-16', name: "Xúc Xích Đức Áp Chảo", category: "food", tag: "", description: "Xúc xích xông khói khía mặt nướng thơm lừng kèm mù tạt mật ong", price: 39000, imageUrl: "https://images.unsplash.com/photo-1619740455993-9e612b1af08a?w=400", isAvailable: true }
             ]);
-            console.log('🍿 [AUTO-SEED] Đã cập nhật đủ trọn bộ 16 món F&B vào MongoDB!');
+            console.log('[AUTO-SEED] Đã cập nhật đủ trọn bộ 16 món F&B vào MongoDB!');
         }
 
         // Voucher mẫu
@@ -163,7 +163,7 @@ async function autoProvision() {
                 { code: 'CHILL10', discountType: 'percent', discountValue: 10, appliesTo: 'total', validFromHour: 21, isActive: true },
                 { code: 'FNBCOUPLE', discountType: 'fixed', discountValue: 45000, appliesTo: 'fnb', requiredRoomCategory: 'couple', isActive: true }
             ]);
-            console.log('🏷 [AUTO-SEED] Đã nạp 3 Voucher mẫu vào MongoDB!');
+            console.log(' [AUTO-SEED] Đã nạp 3 Voucher mẫu vào MongoDB!');
         }
     } catch (err) {
         console.error('Lỗi auto-provision:', err.message);
@@ -227,5 +227,5 @@ app.use((err, req, res, next) => {
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, (err) => {
     if (err) return console.error('Không khởi động được:', err);
-    console.log(`🚀 ChillFlix Backend chạy tại http://localhost:${PORT}`);
+    console.log(` ChillFlix Backend chạy tại http://localhost:${PORT}`);
 });

@@ -145,7 +145,7 @@ document.getElementById('btnQuickSearch')?.addEventListener('click', () => {
             const code = btn.dataset.code || "PHIM20";
             navigator.clipboard.writeText(code);
             btn.textContent = `✓ Đã lưu mã ${code}!`;
-            alert(`🎉 Đã thu thập mã [${code}] vào ví thành công!`);
+            alert(`Đã thu thập mã [${code}] vào ví thành công!`);
         });
     });
 }

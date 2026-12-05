@@ -42,7 +42,7 @@ function renderMovies(movies) {
 
     if (emptyState) emptyState.style.display = 'none';
 
-    // 🌟 TÍNH TOÁN CẮT LÁT THEO TRANG HIỆN TẠI
+    //  TÍNH TOÁN CẮT LÁT THEO TRANG HIỆN TẠI
     const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
     const endIndex = startIndex + ITEMS_PER_PAGE;
     const paginatedItems = movies.slice(startIndex, endIndex);
@@ -88,7 +88,7 @@ function renderMovies(movies) {
     renderPagination(movies.length);
 }
 
-// 🌟 HÀM VẼ CÁC NÚT PHÂN TRANG [← Trước] [1] [2] [3]... [Sau →]
+//  HÀM VẼ CÁC NÚT PHÂN TRANG [← Trước] [1] [2] [3]... [Sau →]
 function renderPagination(totalItems) {
     const paginationBox = document.getElementById("explorePagination");
     if (!paginationBox) return;

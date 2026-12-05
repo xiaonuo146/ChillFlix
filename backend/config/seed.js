@@ -133,7 +133,7 @@ const seedData = async () => {
         MenuItem.deleteMany({}),
         PromoCode.deleteMany({}),
         Booking.deleteMany({}),
-        Movie.deleteMany({}) // Xóa phim cũ để nạp mới
+        Movie.deleteMany({}) 
     ]);
 
     // 1. Nạp danh sách phim vào MongoDB
@@ -143,7 +143,7 @@ const seedData = async () => {
     // Nếu có mạng và có key TMDB -> Kéo thêm phim thật về bổ sung
     if (apiKey) {
         try {
-            console.log('🌐 Đang kết nối TMDB API kéo thêm phim mới...');
+            console.log(' Đang kết nối TMDB API kéo thêm phim mới...');
             const res = await fetch(`https://api.themoviedb.org/3/trending/movie/week?api_key=${apiKey}&language=vi-VN`);
             if (res.ok) {
                 const data = await res.json();
@@ -170,12 +170,12 @@ const seedData = async () => {
                 moviesToInsert = Array.from(map.values());
             }
         } catch (e) {
-            console.warn('⚠️ Mạng TMDB chậm, sử dụng kho phim có sẵn trong hệ thống.');
+            console.warn('Mạng TMDB chậm, sử dụng kho phim có sẵn trong hệ thống.');
         }
     }
 
     await Movie.insertMany(moviesToInsert);
-    console.log(`🎬 Đã nạp thành công ${moviesToInsert.length} bộ phim vào MongoDB!`);
+    console.log(` Đã nạp thành công ${moviesToInsert.length} bộ phim vào MongoDB!`);
 
     // 2. Nạp 4 phòng chiếu
     await Room.insertMany([
@@ -214,7 +214,7 @@ const seedData = async () => {
         points: 0
     });
 
-    console.log('✅ ĐỒNG BỘ DỮ LIỆU THÀNH CÔNG! SẴN SÀNG CHẠY APP.');
+    console.log(' ĐỒNG BỘ DỮ LIỆU THÀNH CÔNG! SẴN SÀNG CHẠY APP.');
     process.exit(0);
 };
 

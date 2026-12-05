@@ -1,5 +1,4 @@
 /* ==========================================================================
-   CHILLFLIX - HEADER CONTROLLER CHỐNG XUNG ĐỘT 100% 
    Tự động dọn sạch code cũ, đồng bộ Dark/Light, Avatar Dropdown và Phân quyền
    ========================================================================== */
 import { storage } from '../utils/storage.js';
@@ -18,7 +17,7 @@ function setupMasterTheme() {
     const themeIcon = document.getElementById("themeIcon");
     if (!rawBtn) return;
 
-    // TẨY SẠCH 100% CODE CŨ BẰNG KỸ THUẬT CLONE (TRÁNH XUNG ĐỘT TRIỆT TIÊU)
+    // 
     const themeBtn = rawBtn.cloneNode(true);
     rawBtn.parentNode.replaceChild(themeBtn, rawBtn);
 
